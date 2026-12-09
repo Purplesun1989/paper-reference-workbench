@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>引用核对</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f6f5f1;
+      --paper: #ffffff;
+      --well: #faf9f5;
+      --ink: #18221f;
+      --ink-2: #42504a;
+      --muted: #65736d;
+      --line: #e4e2da;
+      --line-strong: #ccc8bc;
+      --accent: #1b5e4b;
+      --tint: #e8f3ee;
+      --tint-border: #9fc5b6;
+      --warm: #fdf3e3;
+      --warm-ink: #8a5618;
+      --danger-bg: #fcefeb;
+      --danger-ink: #a63d2f;
+      --sans: 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+      --serif: Georgia, 'Times New Roman', 'Noto Serif SC', 'Songti SC', serif;
+      --mono: 'Cascadia Code', 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      font: 15px/1.55 var(--sans);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    h1, h2, h3, p { margin: 0; }
+    input, select, textarea, button { font: inherit; color: inherit; }
+    button, select { cursor: pointer; }
+    a { color: var(--accent); }
+    :focus-visible { outline: 2.5px solid #2b7b65; outline-offset: 2px; }
+    main { max-width: 1480px; margin: auto; padding: 20px clamp(16px, 3vw, 40px) 52px; }
+    .intro, .entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; }
+    .intro { margin-bottom: 14px; }
+    .subtle { color: var(--muted); font-size: .86rem; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 35px; padding: 5px 11px;
+      border: 1px solid var(--line-strong); border-radius: 8px; color: var(--ink); background: var(--paper);
+      font-size: .84rem; font-weight: 600; text-decoration: none; }
+    .button:hover:not(:disabled) { border-color: #93a79c; background: var(--well); }
+    .button:disabled { cursor: default; opacity: .5; }
+    .button.sm { min-height: 30px; padding: 4px 10px; font-size: .79rem; border-radius: 6px; }
+    .primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+    .primary:hover:not(:disabled) { background: #14483a; border-color: #14483a; }
+    .clear { color: var(--danger-ink); border-color: #e6b8af; background: #fffaf9; }
+    .clear:hover:not(:disabled) { background: var(--danger-bg); }
+    .filters { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 7px; margin-bottom: 8px; }
+    .search-wrap { position: relative; min-width: 0; }
+    .search-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); padding: 2px 6px; }
+    .field { width: 100%; min-width: 0; border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 10px; background: var(--paper); font-size: .86rem; }
+    .search-wrap .field { padding-right: 28px; }
+    .entry-button { display: block; width: 100%; text-align: left; border: 1px solid transparent; border-radius: 8px; background: transparent; min-width: 0; }
+    .entry-button strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      line-height: 1.38; font-size: .86rem; overflow-wrap: anywhere; }
+    .entry-meta { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-top: 4px; }
+    .entry-key-wrap { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+    .entry-key { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font: .74rem/1.3 var(--mono); }
+    .tag { width: fit-content; white-space: nowrap; border-radius: 999px; padding: 2px 8px; font-size: .72rem; font-weight: 650; color: var(--muted); background: #eeece4; }
+    .tag[data-status=match] { background: var(--tint); color: var(--accent); }
+    .tag[data-status=different] { background: var(--danger-bg); color: var(--danger-ink); }
+    .tag[data-status=incomplete], .tag[data-status=not-found] { background: var(--warm); color: var(--warm-ink); }
+    .entry-head { justify-content: flex-start; align-items: center; gap: 6px 10px; }
+    .entry-head h2 { font: 700 clamp(18px, 2.2vw, 23px)/1.3 var(--serif); overflow-wrap: anywhere; color: #142a24; }
+    #entry-summary { margin-top: 4px; overflow-wrap: anywhere; }
+    .paste-box { display: block; margin: 8px 0 10px; min-height: 108px; resize: vertical; font: .84rem/1.5 var(--mono); }
+    .notice { margin-top: 8px; color: var(--danger-ink); font-size: .83rem; overflow-wrap: anywhere; }
+    .notice:empty { display: none; }
+    .table-wrap { margin-top: 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+    table { width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .82rem; overflow-wrap: anywhere; }
+    tbody tr:last-child td { border-bottom: 0; }
+    thead { background: var(--well); }
+    thead th:first-child { width: 16%; }
+    thead th:last-child { width: 16%; }
+    tbody tr[data-status=different] { background: #fff5f3; }
+    tbody tr[data-status=incomplete] { background: #fffaf0; }
+    details.raw-bib { margin-top: 14px; color: var(--muted); }
+    details.raw-bib summary { cursor: pointer; width: fit-content; font-size: .84rem; font-weight: 600; }
+    .raw-bib-head { display: flex; justify-content: flex-end; margin: 8px 0 6px; }
+    pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--well); font: .77rem/1.5 var(--mono); color: var(--ink-2); }
+    @media (max-width: 760px) {
+      table { min-width: 470px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>引用核对 <span id="bib-source" class="source-badge"></span></h1>
+        <p class="subtle">在 Google Scholar 检索题录并粘贴 BibTeX，逐字段核对作者、年份、会议与页码。</p>
+      </div>
+      <div class="controls">
+        <button class="button" type="button" id="load-bib">载入其他 .bib</button>
+        <input id="bib-file" type="file" accept=".bib,text/plain" hidden>
+        <button class="button" type="button" id="restore-bib" hidden>返回项目引用库</button>
+        <button class="button primary" type="button" id="export-audit" disabled>导出核对记录</button>
+      </div>
+    </div>
+
+    <div class="audit-strip">
+      <div class="audit-progress-track" aria-hidden="true">
+        <div id="seg-match" class="seg-match" style="width:0%"></div>
+        <div id="seg-different" class="seg-different" style="width:0%"></div>
+        <div id="seg-incomplete" class="seg-incomplete" style="width:0%"></div>
+        <div id="seg-not-found" class="seg-not-found" style="width:0%"></div>
+      </div>
+      <div class="stat-chips">
+        <div id="stat-chips" class="stat-chip-list" role="group" aria-label="快捷筛选">
+          <button type="button" class="stat-chip" data-filter="all" aria-pressed="true">全部 <strong id="cnt-all">0</strong></button>
+          <button type="button" class="stat-chip" data-filter="cited" aria-pressed="false">文稿引用 <strong id="cnt-cited">0</strong></button>
+          <button type="button" class="stat-chip" data-filter="pending" aria-pressed="false">待核对 <strong id="cnt-pending">0</strong></button>
+          <button type="button" class="stat-chip" data-filter="match" aria-pressed="false">字段一致 <strong id="cnt-match">0</strong></button>
+          <button type="button" class="stat-chip" data-filter="review" aria-pressed="false">需复核 <strong id="cnt-review">0</strong></button>
+        </div>
+        <p id="coverage" class="subtle" role="status"></p>
+      </div>
+    </div>
+
+    <p id="library-notice" class="notice" role="status"></p>
+
+    <div class="workspace">
+      <aside class="panel catalog" aria-label="BibTeX 条目">
+        <div class="filters">
+          <div class="search-wrap">
+            <input id="search" class="field" type="search" aria-label="搜索引用键或题名" placeholder="搜索引用键或题名…">
+            <button id="search-clear" class="search-clear" type="button" aria-label="清空搜索" hidden>×</button>
+          </div>
+          <select id="filter" class="field" aria-label="条目范围">
+            <option value="all">全部条目</option>
+            <option value="cited">文稿引用</option>
+            <option value="pending">待核对</option>
+            <option value="match">字段一致</option>
+            <option value="review">需复核</option>
+          </select>
+        </div>
+        <div id="entries"></div>
+        <p id="list-empty" class="subtle" style="padding:14px 6px;text-align:center" hidden>当前筛选没有匹配条目。</p>
+      </aside>
+
+      <section id="detail" class="panel detail" aria-labelledby="entry-title" hidden>
+        <div class="detail-topbar">
+          <div style="min-width:0;flex:1">
+            <div class="entry-head">
+              <h2 id="entry-title"></h2>
+              <span id="entry-status" class="tag"></span>
+              <span id="entry-cited-pill" class="cited-pill" hidden>文稿引用</span>
+            </div>
+            <p id="entry-summary" class="subtle"></p>
+          </div>
+          <div class="detail-pager">
+            <button id="prev-entry" class="button sm" type="button">上一条</button>
+            <button id="next-pending" class="button sm" type="button">下一条待核对</button>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-heading">
+            <span class="step-title"><span class="step-num">1</span>检索与查证原文</span>
+          </div>
+          <div id="entry-tools" class="controls">
+            <a id="scholar-link" class="button primary sm" target="_blank" rel="noopener noreferrer">在 Google Scholar 搜索</a>
+            <button id="copy-title" class="button sm" type="button">复制题名</button>
+            <a id="reference-anchor" class="button sm" target="_blank" rel="noopener noreferrer" hidden>打开 DOI / 原文链接</a>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-heading">
+            <label for="scholar-bib" class="step-title"><span class="step-num">2</span>粘贴 Scholar 的 BibTeX 并比对</label>
+            <span class="subtle" style="font-size:.76rem">快捷键 Ctrl+Enter 直接比对</span>
+          </div>
+          <p class="subtle">在 Scholar 结果下点「引用 / Cite → BibTeX」，复制整段条目粘贴到下方。</p>
+          <textarea id="scholar-bib" class="field paste-box" spellcheck="false" placeholder="@inproceedings{...,&#10;  title={...},&#10;  author={...},&#10;  year={...}&#10;}"></textarea>
+          <div class="controls">
+            <button id="check" class="button primary" type="button">比对字段</button>
+            <button id="paste-and-check" class="button" type="button">粘贴并比对</button>
+            <button id="not-found" class="button" type="button">记为未找到</button>
+            <button id="clear-entry" class="button clear sm" type="button" hidden>清除此条记录</button>
+          </div>
+          <p id="feedback" class="notice" role="status"></p>
+        </div>
+
+        <div id="outcome" class="step-card" hidden aria-live="polite">
+          <div class="step-heading">
+            <span class="step-title"><span class="step-num">3</span>字段核对结果</span>
+            <button id="outcome-next" class="button sm" type="button" hidden>前往下一条待核对 →</button>
+          </div>
+          <div id="outcome-banner" class="outcome-banner">
+            <h3 id="outcome-title" style="font-size:.96rem"></h3>
+            <p id="outcome-note" class="subtle" style="margin-top:3px"></p>
+          </div>
+          <div id="field-rows" class="table-wrap" hidden>
+            <table>
+              <thead><tr><th>字段</th><th>项目 BibTeX</th><th>粘贴的题录</th><th>比对</th></tr></thead>
+              <tbody id="comparison"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <details class="raw-bib">
+          <summary>查看项目 BibTeX 原文</summary>
+          <div class="raw-bib-head">
+            <button id="copy-raw-bib" class="button sm" type="button">复制原文 BibTeX</button>
+          </div>
+          <pre id="entry-raw"></pre>
+        </details>
+      </section>
+    </div>
+  </main>
+  <script id="citation-baseline" type="application/json">__CITATION_BASELINE__</script>
+</body>
+</html>

@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; img-src 'self'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+  <title>论文参考工作台</title>
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; height: 100dvh; display: flex; flex-direction: column; }
+    h1, h2, h3, p, blockquote, dl, dd { margin: 0; }
+    button, textarea, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .52; }
+    .panes { flex: 1; min-height: 0; position: relative; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .pane { height: 100%; overflow: auto; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15.5V5.2A1.7 1.7 0 0 1 5.7 3.5h8.6A1.7 1.7 0 0 1 16 5.2v10.3" />
+            <path d="M4 15.5a1.7 1.7 0 0 1 1.7-1.5h8.6a1.7 1.7 0 0 1 1.7 1.5" />
+            <path d="M7.5 7.2h5M7.5 10.2h3.5" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>论文参考工作台</h1>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="参考工作台">
+        <a href="#figures" aria-controls="figures">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="1.8" />
+            <path d="M4.8 10.5V8.3M8 10.5V5.7M11.2 10.5V7.1" />
+          </svg>
+          <span>图表范式</span>
+        </a>
+        <a href="#rhetoric" aria-controls="rhetoric">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 4.2h10M3 8h7.5M3 11.8h5.5" />
+          </svg>
+          <span>修辞范例</span>
+        </a>
+        <a href="#citations" aria-controls="citations">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.2 2.5h5.6l2.5 2.5v8.5H4.2z" />
+            <path d="M6.2 9.2l1.3 1.3 2.7-2.8" />
+          </svg>
+          <span>引用核对</span>
+        </a>
+        <a href="#selection" aria-controls="selection">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 2.5h8v11l-4-2.6-4 2.6z" />
+          </svg>
+          <span>我的勾选</span><span id="selection-count" class="tab-badge"></span>
+        </a>
+        <a href="#review" aria-controls="review">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3.5h10v7.5H6.5L3.5 13.5V11H3z" />
+          </svg>
+          <span>Agent 提案</span><span id="review-count" class="tab-badge"></span>
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <details id="mineru" class="mineru" hidden>
+          <summary id="mineru-summary">
+            <span class="mineru-dot" aria-hidden="true"></span>
+            <span id="mineru-summary-text">MinerU</span>
+            <span class="mineru-mini-track" aria-hidden="true"><span id="mineru-mini-fill" class="mineru-mini-fill"></span></span>
+          </summary>
+          <div class="mineru-panel">
+            <div class="mineru-heading">
+              <h2>MinerU 语料抽取</h2>
+              <span id="mineru-phase" class="mineru-phase-pill"></span>
+            </div>
+            <progress id="mineru-progress" aria-label="已处理论文数"></progress>
+            <div class="mineru-stats">
+              <div class="mineru-stat"><span>完整</span><strong id="mineru-stat-complete">0</strong></div>
+              <div class="mineru-stat"><span>部分</span><strong id="mineru-stat-partial">0</strong></div>
+              <div class="mineru-stat"><span>异常</span><strong id="mineru-stat-other">0</strong></div>
+            </div>
+            <p id="mineru-counts" class="hint" hidden></p>
+            <p id="mineru-paper" class="mineru-paper" hidden></p>
+            <dl class="mineru-metrics">
+              <div><dt>近期速度</dt><dd id="mineru-speed">—</dd></div>
+              <div><dt id="mineru-time-label">预计结束</dt><dd id="mineru-time">—</dd></div>
+            </dl>
+            <p id="mineru-updated" class="hint"></p>
+          </div>
+        </details>
+        <p id="sync" role="status">连接中…</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="panes">
+    <iframe id="figures" title="图表范式" hidden></iframe>
+    <iframe id="rhetoric" title="修辞范例" hidden></iframe>
+    <iframe id="citations" title="引用核对" hidden></iframe>
+
+    <section id="selection" class="pane" hidden>
+      <div class="content">
+        <div class="panel-head">
+          <div>
+            <h2>我的勾选</h2>
+            <p class="hint">从图库或修辞页选中的参考会自动同步到这里；可直接补充借鉴点，Agent 随时读取。</p>
+          </div>
+          <div class="panel-toolbar">
+            <div id="selection-filters" class="filter-pills" role="group" aria-label="按类型筛选勾选" hidden>
+              <button type="button" class="filter-pill" data-kind="all" aria-pressed="true">全部 <span id="sel-filter-all">0</span></button>
+              <button type="button" class="filter-pill" data-kind="figure" aria-pressed="false">图表 <span id="sel-filter-figure">0</span></button>
+              <button type="button" class="filter-pill" data-kind="rhetoric" aria-pressed="false">修辞 <span id="sel-filter-rhetoric">0</span></button>
+            </div>
+            <button id="cancel-clear-selection" class="button sm" type="button" hidden>取消</button>
+            <button id="clear-selection" class="button clear" type="button" aria-controls="selection-cards" hidden>一键清空</button>
+          </div>
+        </div>
+
+        <div id="selection-empty" class="empty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 2.5h8v11l-4-2.6-4 2.6z" />
+            </svg>
+          </div>
+          <h3>还没有勾选任何参考</h3>
+          <p>去「图表范式」挑选布局与配色参考，或去「修辞范例」收集适合的论证段落。</p>
+          <div class="empty-actions">
+            <a class="button primary" href="#figures">浏览图表范式</a>
+            <a class="button" href="#rhetoric">检索修辞段落</a>
+          </div>
+        </div>
+
+        <div id="selection-cards"></div>
+      </div>
+    </section>
+
+    <section id="review" class="pane" hidden>
+      <div class="content">
+        <div id="review-empty" class="empty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M3 3.5h10v7.5H6.5L3.5 13.5V11H3z" />
+            </svg>
+          </div>
+          <h3>暂无 Agent 提案</h3>
+          <p>当 Agent 通过工作台推送图表或修辞候选时，会在这里逐条展示推荐理由并等待你审核。</p>
+        </div>
+
+        <div id="review-packet" hidden>
+          <div class="proposal-banner">
+            <div>
+              <div class="proposal-meta-row">
+                <span id="review-status-pill" class="status-pill" data-tone="pending">待审核</span>
+                <span id="review-meta-time" class="hint"></span>
+              </div>
+              <h2 id="review-title"></h2>
+              <p id="review-hint" class="hint"></p>
+            </div>
+            <div class="proposal-controls">
+              <button id="review-select-all" class="button sm" type="button">全选</button>
+              <button id="review-select-none" class="button sm" type="button">全不选</button>
+              <button id="submit-review" class="button primary" type="button">提交审核</button>
+            </div>
+          </div>
+          <div id="review-cards" class="cards"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="preview" aria-labelledby="preview-title">
+    <div class="preview-head">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap">
+        <h2 id="preview-title"></h2>
+        <span id="preview-source" class="source-tag" hidden></span>
+      </div>
+      <form method="dialog"><button class="button sm" autofocus>关闭</button></form>
+    </div>
+    <img id="preview-image" alt="">
+    <div class="preview-footer">
+      <code id="preview-id"></code>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button id="preview-copy-id" class="button sm" type="button">复制 ID</button>
+        <a id="preview-link" class="button sm" target="_blank" rel="noopener">打开原图</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const sourceNames = { gallery: 'Plot Is All You Need', rechart: 'ReChart', 'gallery-local': '本地图库' };
+    const tabs = [...document.querySelectorAll('.tabs a')];
+    let state = { selection: [], proposal: null };
+    let reviewDraft = new Set();
+    let selectionFilter = 'all';
+    let clearTimer = null;
+    let queue = Promise.resolve();
+    let tab = '';
+
+    function node(tag, text, className) {
+      const element = document.createElement(tag);
+      if (text !== undefined && text !== '') element.textContent = text;
+      if (className) element.className = className;
+      return element;
+    }
+
+    function key(item) { return `${item.kind}/${item.id}`; }
+
+    function showToast(message, tone = 'info') {
+      const stack = el('toast-stack');
+      if (!stack || !message) return;
+      while (stack.children.length >= 2) stack.firstElementChild.remove();
+      const item = node('div', message, 'toast');
+      item.dataset.tone = tone;
+      stack.append(item);
+      setTimeout(() => {
+        item.style.opacity = '0';
+        item.style.transform = 'translateY(6px)';
+        item.style.transition = 'opacity 160ms ease, transform 160ms ease';
+        setTimeout(() => item.remove(), 180);
+      }, 1800);
+    }
+
+    async function copyText(text, okMessage = '已复制到剪贴板') {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(okMessage);
+        return true;
+      } catch {
+        showToast('剪贴板受限，请手动展开复制', 'warm');
+        return false;
+      }
+    }
+
+    function showStatus(text, { error = false, saving = false } = {}) {
+      const sync = el('sync');
+      sync.textContent = text;
+      sync.toggleAttribute('data-error', error);
+      sync.toggleAttribute('data-saving', saving);
+    }
+
+    function shortTime(value) {
+      if (!value) return '—';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return '—';
+      const time = date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+      return date.toDateString() === new Date().toDateString() ? time : `${date.getMonth() + 1}/${date.getDate()} ${time}`;
+    }
+
+    function renderMineru(progress) {
+      const box = el('mineru');
+      box.hidden = !progress;
+      if (!progress) return;
+      const ended = progress.phase === 'finished';
+      box.dataset.phase = progress.phase || 'waiting';
+      el('mineru-summary-text').textContent = `MinerU ${progress.processed}/${progress.total}`;
+      const pct = progress.total ? Math.round((progress.processed / progress.total) * 100) : 0;
+      el('mineru-mini-fill').style.width = `${pct}%`;
+      el('mineru-phase').textContent = ended ? '本轮已结束' : progress.phase === 'running' ? '抽取中' : '等待中';
+      const bar = el('mineru-progress');
+      bar.max = progress.total;
+      bar.value = progress.processed;
+      el('mineru-stat-complete').textContent = progress.complete;
+      el('mineru-stat-partial').textContent = progress.partial;
+      el('mineru-stat-other').textContent = progress.other;
+      el('mineru-counts').textContent = `完整 ${progress.complete} 篇 · 部分 ${progress.partial} 篇 · 异常 ${progress.other} 篇`;
+      el('mineru-paper').hidden = !progress.current || ended;
+      el('mineru-paper').textContent = `${progress.current_started ? '正在解析' : '下一篇'}：${progress.current ?? ''}`;
+      el('mineru-speed').textContent = progress.pages_per_minute ? `${progress.pages_per_minute} 页/分钟` : '—';
+      el('mineru-time-label').textContent = ended ? '结束时间' : '预计结束';
+      el('mineru-time').textContent = shortTime(ended ? progress.finished_at : progress.eta);
+      el('mineru-updated').textContent = `最近活动 ${shortTime(progress.updated_at)}` +
+        (ended ? '' : ` · 尚余约 ${progress.remaining_pages.toLocaleString('zh-CN')} 页待解析`);
+    }
+
+    function syncState(next) {
+      const proposalChanged = next.proposal?.id !== state.proposal?.id ||
+        next.proposal?.review?.reviewed_at !== state.proposal?.review?.reviewed_at;
+      const selectionChanged = JSON.stringify(next.selection) !== JSON.stringify(state.selection);
+      const corpusChanged = next.corpus?.version !== state.corpus?.version ||
+        next.corpus?.complete_papers !== state.corpus?.complete_papers ||
+        next.corpus?.target_papers !== state.corpus?.target_papers;
+      if (JSON.stringify(next.mineru) !== JSON.stringify(state.mineru)) renderMineru(next.mineru);
+      state = next;
+      if (proposalChanged) {
+        reviewDraft = new Set(state.proposal?.review?.items.filter(item => item.accepted).map(key) ?? []);
+      }
+      el('selection-count').textContent = state.selection.length || '';
+      el('review-count').textContent = state.proposal && !state.proposal.review ? state.proposal.items.length : '';
+      if (selectionChanged) dispatchEvent(new Event('reference-selection'));
+      if (corpusChanged) dispatchEvent(new Event('reference-corpus'));
+      if (selectionChanged && tab === 'selection') renderSelection();
+      if (proposalChanged && tab === 'review') renderReview();
+    }
+
+    function exchange(path, body) {
+      const operation = queue.then(async () => {
+        if (body) showStatus('保存中…', { saving: true });
+        const options = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {};
+        const response = await fetch(path, options);
+        const data = await response.json();
+        if (!response.ok || data.schema !== 'reference-workbench.v1') throw new Error(data.error || '连接失败');
+        syncState(data);
+        if (body || el('sync').hasAttribute('data-error') || el('sync').textContent === '连接中…') {
+          showStatus(body ? '已同步' : '已连接');
+        }
+        return true;
+      });
+      queue = operation.catch(error => {
+        showStatus(`同步失败 · ${error.message}`, { error: true });
+        showToast(`操作失败：${error.message}`, 'error');
+        return false;
+      });
+      return queue;
+    }
+
+    window.referenceWorkbench = {
+      selections(kind) { return new Map(state.selection.filter(item => item.kind === kind).map(item => [item.id, item.note])); },
+      corpusInfo() { return state.corpus; },
+      select(kind, id, selected, note = '') { return exchange('/api/select', { kind, id, selected, note }); },
+      notify(message, tone = 'info') { showToast(message, tone); },
+    };
+
+    function preview(item) {
+      el('preview-title').textContent = item.title ?? item.id;
+      const srcTag = el('preview-source');
+      if (item.source && sourceNames[item.source]) {
+        srcTag.hidden = false;
+        srcTag.textContent = sourceNames[item.source];
+        srcTag.dataset.source = item.source;
+      } else {
+        srcTag.hidden = true;
+      }
+      el('preview-id').textContent = item.id;
+      el('preview-image').src = item.image;
+      el('preview-image').alt = item.title ?? '';
+      el('preview-link').href = item.image;
+      el('preview').showModal();
+    }
+
+    function updateReviewBannerState() {
+      const proposal = state.proposal;
+      if (!proposal) return;
+      const availableCount = proposal.items.filter(item => item.available).length;
+      const pill = el('review-status-pill');
+      const reviewedKeys = new Set(proposal.review?.items.filter(i => i.accepted).map(key) ?? []);
+      const isDirty = proposal.review &&
+        (reviewedKeys.size !== reviewDraft.size || [...reviewDraft].some(k => !reviewedKeys.has(k)));
+      if (!proposal.review) {
+        pill.dataset.tone = 'pending';
+        pill.textContent = '待审核';
+        el('review-hint').textContent = `共 ${proposal.items.length} 项候选，当前已勾采纳 ${reviewDraft.size} 项。勾选后点击提交即可反馈给 Agent。`;
+      } else if (isDirty) {
+        pill.dataset.tone = 'dirty';
+        pill.textContent = '有未保存更改';
+        el('review-hint').textContent = `已改动采纳勾选（当前 ${reviewDraft.size} / ${availableCount} 项），点击「更新审核」保存。`;
+      } else {
+        pill.dataset.tone = 'submitted';
+        pill.textContent = '已提交审核';
+        el('review-hint').textContent = `已于 ${shortTime(proposal.review.reviewed_at)} 提交 · 采纳 ${reviewDraft.size} / ${proposal.items.length} 项（可随时修改后重新提交）。`;
+      }
+      el('submit-review').textContent = `${proposal.review ? '更新审核' : '提交审核'} (${reviewDraft.size}/${availableCount})`;
+    }
+
+    function renderCard(item, review, index = 0) {
+      const card = node('article', '', `card ${item.kind}`);
+      card.dataset.refId = item.id;
+
+      if (item.available && item.kind === 'figure') {
+        const button = node('button', '', 'thumb');
+        button.type = 'button';
+        button.setAttribute('aria-label', `放大查看 ${item.title}`);
+        const image = node('img');
+        image.src = item.image;
+        image.alt = item.title ?? '';
+        image.loading = 'lazy';
+        const zoomHint = node('span', '放大查看', 'thumb-zoom-hint');
+        button.append(image, zoomHint);
+        button.addEventListener('click', () => preview(item));
+        card.append(button);
+      }
+
+      const body = node('div', '', 'card-body');
+      const top = node('div', '', 'card-top');
+      const titleGroup = node('div', '', 'card-title-group');
+      const kicker = node('div', '', 'card-kicker');
+      if (review) kicker.append(node('span', String(index + 1).padStart(2, '0'), 'card-rank'));
+      kicker.append(node('span', item.kind === 'figure' ? '图表范式' : '修辞范例', 'kind-pill'));
+      if (item.available && item.kind === 'figure' && item.source) {
+        const sourceTag = node('span', sourceNames[item.source] ?? item.source, 'source-tag');
+        sourceTag.dataset.source = item.source;
+        kicker.append(sourceTag);
+      } else if (item.available && item.section) {
+        kicker.append(node('span', item.section, 'kind-pill'));
+      }
+      titleGroup.append(kicker, node('h3', item.title ?? item.id));
+      top.append(titleGroup);
+
+      const actions = node('div', '', 'card-actions');
+      const actionsLeft = node('div', '', 'card-actions-left');
+      const actionsRight = node('div', '', 'card-actions-right');
+
+      if (review) {
+        const label = node('label', '', 'adopt-toggle');
+        const checkbox = node('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = reviewDraft.has(key(item));
+        checkbox.disabled = !item.available;
+        card.dataset.picked = String(checkbox.checked);
+        const toggleText = node('span', checkbox.checked ? '已采纳' : '采纳');
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) reviewDraft.add(key(item));
+          else reviewDraft.delete(key(item));
+          card.dataset.picked = String(checkbox.checked);
+          toggleText.textContent = checkbox.checked ? '已采纳' : '采纳';
+          updateReviewBannerState();
+        });
+        label.append(checkbox, toggleText);
+        top.append(label);
+      }
+
+      body.append(top);
+
+      if (item.reason) {
+        const reasonBox = node('div', '', 'proposal-reason');
+        reasonBox.append(node('strong', 'Agent 推荐理由'), document.createTextNode(item.reason));
+        body.append(reasonBox);
+      }
+
+      if (item.available && item.kind === 'rhetoric') {
+        body.append(node('blockquote', item.quote));
+      } else if (!item.available) {
+        body.append(node('p', '此范例当前不在本地索引中（可能来自旧版本语料）。', 'source'));
+      }
+
+      if (!review) {
+        const editor = node('div', '', 'note-editor');
+        const head = node('div', '', 'note-editor-head');
+        const noteId = `sel-note-${item.kind}-${Math.random().toString(36).slice(2, 8)}`;
+        const noteLabel = node('label', '借鉴点 / 备注');
+        noteLabel.htmlFor = noteId;
+        const saveState = node('span', item.note ? '已保存' : '可填写', 'note-save-state');
+        head.append(noteLabel, saveState);
+
+        const textarea = node('textarea');
+        textarea.id = noteId;
+        textarea.maxLength = 500;
+        textarea.rows = 2;
+        textarea.placeholder = item.kind === 'figure' ? '写下要借鉴的配色、版式或标注细节…' : '写下要借鉴的句式骨架或论证顺序…';
+        textarea.value = item.note ?? '';
+
+        let committed = item.note ?? '';
+        const saveBtn = node('button', '保存备注', 'button sm');
+        saveBtn.type = 'button';
+        saveBtn.hidden = true;
+
+        const commitNote = async () => {
+          const nextNote = textarea.value.trim();
+          if (nextNote === committed) {
+            saveBtn.hidden = true;
+            saveState.textContent = committed ? '已保存' : '可填写';
+            return;
+          }
+          saveBtn.disabled = true;
+          saveState.textContent = '保存中…';
+          const ok = await window.referenceWorkbench.select(item.kind, item.id, true, nextNote);
+          saveBtn.disabled = false;
+          if (ok) {
+            committed = nextNote;
+            saveBtn.hidden = true;
+            saveState.textContent = nextNote ? '已保存' : '可填写';
+            showToast('已更新借鉴点备注');
+          } else {
+            saveState.textContent = '保存失败';
+          }
+        };
+
+        textarea.addEventListener('input', () => {
+          const dirty = textarea.value.trim() !== committed;
+          saveBtn.hidden = !dirty;
+          saveState.textContent = dirty ? '未保存' : (committed ? '已保存' : '可填写');
+        });
+        textarea.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            commitNote();
+          }
+        });
+        textarea.addEventListener('blur', () => {
+          if (textarea.value.trim() !== committed) commitNote();
+        });
+        saveBtn.addEventListener('click', commitNote);
+
+        const editorActions = node('div', '', 'note-editor-actions');
+        editorActions.append(saveBtn);
+        editor.append(head, textarea, editorActions);
+        body.append(editor);
+      } else if (item.note) {
+        body.append(node('p', `备注：${item.note}`, 'note'));
+      }
+
+      const locator = node('details');
+      locator.append(
+        node('summary', '来源与引用 ID'),
+        node('p', `${item.source ?? ''}${item.lines ? ` · 第 ${item.lines.join('–')} 行` : ''}`),
+        node('code', item.id),
+      );
+      body.append(locator);
+
+      const copyIdBtn = node('button', '复制 ID', 'button sm');
+      copyIdBtn.type = 'button';
+      copyIdBtn.addEventListener('click', () => copyText(item.id, '已复制引用 ID'));
+      actionsLeft.append(copyIdBtn);
+
+      if (item.available && item.kind === 'rhetoric' && item.quote) {
+        const copyQuoteBtn = node('button', '复制原文', 'button sm');
+        copyQuoteBtn.type = 'button';
+        copyQuoteBtn.addEventListener('click', () => copyText(item.quote, '已复制英文原文'));
+        actionsLeft.append(copyQuoteBtn);
+      }
+
+      if (!review) {
+        const remove = node('button', '移出勾选', 'button sm clear');
+        remove.type = 'button';
+        remove.addEventListener('click', async () => {
+          remove.disabled = true;
+          const ok = await window.referenceWorkbench.select(item.kind, item.id, false);
+          if (ok) showToast('已移出勾选');
+          remove.disabled = false;
+        });
+        actionsRight.append(remove);
+      }
+
+      actions.append(actionsLeft, actionsRight);
+      body.append(actions);
+      card.append(body);
+      return card;
+    }
+
+    function resetClearConfirm() {
+      if (clearTimer) {
+        clearTimeout(clearTimer);
+        clearTimer = null;
+      }
+      const btn = el('clear-selection');
+      btn.dataset.confirm = 'false';
+      btn.textContent = '一键清空';
+      el('cancel-clear-selection').hidden = true;
+    }
+
+    function renderSelection() {
+      const items = state.selection;
+      const figs = items.filter(i => i.kind === 'figure');
+      const rhet = items.filter(i => i.kind === 'rhetoric');
+
+      el('selection-empty').hidden = Boolean(items.length);
+      el('clear-selection').hidden = !items.length;
+      el('selection-filters').hidden = !items.length;
+      resetClearConfirm();
+
+      el('sel-filter-all').textContent = items.length;
+      el('sel-filter-figure').textContent = figs.length;
+      el('sel-filter-rhetoric').textContent = rhet.length;
+
+      for (const btn of el('selection-filters').querySelectorAll('.filter-pill')) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.kind === selectionFilter));
+      }
+
+      const container = el('selection-cards');
+      container.replaceChildren();
+      if (!items.length) return;
+
+      if (selectionFilter === 'all' && figs.length && rhet.length) {
+        const figBlock = node('div', '', 'group-block');
+        const figTitle = node('h3', '图表范式', 'group-title');
+        figTitle.append(node('span', String(figs.length), 'group-count'));
+        const figGrid = node('div', '', 'cards');
+        figGrid.append(...figs.map(item => renderCard(item, false)));
+        figBlock.append(figTitle, figGrid);
+
+        const rhetBlock = node('div', '', 'group-block');
+        const rhetTitle = node('h3', '修辞范例', 'group-title');
+        rhetTitle.append(node('span', String(rhet.length), 'group-count'));
+        const rhetGrid = node('div', '', 'cards rhetoric-stack');
+        rhetGrid.append(...rhet.map(item => renderCard(item, false)));
+        rhetBlock.append(rhetTitle, rhetGrid);
+
+        container.append(figBlock, rhetBlock);
+      } else {
+        const filtered = selectionFilter === 'all' ? items : items.filter(i => i.kind === selectionFilter);
+        if (!filtered.length) {
+          const emptyHint = node('div', '', 'empty');
+          emptyHint.append(node('h3', '当前筛选下没有条目'), node('p', '请切换筛选条件查看其他已选参考。'));
+          container.append(emptyHint);
+          return;
+        }
+        const grid = node('div', '', selectionFilter === 'rhetoric' ? 'cards rhetoric-stack' : 'cards');
+        grid.append(...filtered.map(item => renderCard(item, false)));
+        container.append(grid);
+      }
+    }
+
+    function renderReview() {
+      const proposal = state.proposal;
+      el('review-empty').hidden = Boolean(proposal);
+      el('review-packet').hidden = !proposal;
+      if (!proposal) return;
+      el('review-title').textContent = proposal.title;
+      el('review-meta-time').textContent = proposal.created_at ? `提案于 ${shortTime(proposal.created_at)}` : '';
+      el('review-cards').replaceChildren(...proposal.items.map((item, idx) => renderCard(item, true, idx)));
+      updateReviewBannerState();
+    }
+
+    el('selection-filters').addEventListener('click', (event) => {
+      const btn = event.target.closest('.filter-pill');
+      if (!btn) return;
+      selectionFilter = btn.dataset.kind;
+      renderSelection();
+    });
+
+    el('cancel-clear-selection').addEventListener('click', resetClearConfirm);
+
+    el('clear-selection').addEventListener('click', async () => {
+      const button = el('clear-selection');
+      if (button.dataset.confirm !== 'true') {
+        button.dataset.confirm = 'true';
+        button.textContent = `确认清空 (${state.selection.length})`;
+        el('cancel-clear-selection').hidden = false;
+        clearTimer = setTimeout(resetClearConfirm, 4200);
+        return;
+      }
+      resetClearConfirm();
+      button.disabled = true;
+      const ok = await exchange('/api/selection/clear', {});
+      if (ok) showToast('已清空全部勾选');
+      button.disabled = false;
+    });
+
+    el('review-select-all').addEventListener('click', () => {
+      if (!state.proposal) return;
+      for (const item of state.proposal.items) {
+        if (item.available) reviewDraft.add(key(item));
+      }
+      renderReview();
+    });
+
+    el('review-select-none').addEventListener('click', () => {
+      if (!state.proposal) return;
+      reviewDraft.clear();
+      renderReview();
+    });
+
+    el('submit-review').addEventListener('click', async () => {
+      const proposal = state.proposal;
+      if (!proposal) return;
+      const accepted = proposal.items.filter(item => item.available && reviewDraft.has(key(item)))
+        .map(({ kind, id }) => ({ kind, id }));
+      el('submit-review').disabled = true;
+      const ok = await exchange('/api/review', { id: proposal.id, accepted });
+      if (ok) showToast(`审核结果已提交（采纳 ${accepted.length} 项）`);
+      el('submit-review').disabled = false;
+    });
+
+    el('preview-copy-id').addEventListener('click', () => {
+      copyText(el('preview-id').textContent, '已复制图表 ID');
+    });
+
+    el('preview').addEventListener('click', (event) => {
+      if (event.target === el('preview')) el('preview').close();
+    });
+
+    document.addEventListener('click', (event) => {
+      const mineru = el('mineru');
+      if (mineru.open && !mineru.contains(event.target)) mineru.open = false;
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && el('mineru').open) el('mineru').open = false;
+    });
+
+    function showTab() {
+      const match = tabs.find(link => link.hash === location.hash) ?? tabs[0];
+      tab = match.hash.slice(1);
+      for (const link of tabs) {
+        const name = link.hash.slice(1);
+        const active = name === tab;
+        el(name).hidden = !active;
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+      if (tab === 'selection') renderSelection();
+      else if (tab === 'review') renderReview();
+      else if (!el(tab).getAttribute('src')) el(tab).src = `/${tab}`;
+    }
+
+    addEventListener('hashchange', showTab);
+    showTab();
+    exchange('/api/state');
+    setInterval(() => exchange('/api/state'), 2500);
+  </script>
+</body>
+</html>

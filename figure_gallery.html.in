@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+  <title>科研绘图范式库</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f6f5f1;
+      --paper: #ffffff;
+      --well: #faf9f5;
+      --ink: #18221f;
+      --ink-2: #42504a;
+      --muted: #65736d;
+      --line: #e4e2da;
+      --line-strong: #ccc8bc;
+      --accent: #1b5e4b;
+      --tint: #e8f3ee;
+      --tint-border: #9fc5b6;
+      --warm: #fdf3e3;
+      --warm-ink: #8a5618;
+      --sans: 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+      --serif: Georgia, 'Times New Roman', 'Noto Serif SC', 'Songti SC', serif;
+      --mono: 'Cascadia Code', 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      font: 15px / 1.55 var(--sans);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, select, input { color: inherit; font: inherit; }
+    button, select { cursor: pointer; }
+    :focus-visible { outline: 2.5px solid #2b7b65; outline-offset: 2px; }
+    h1, h2, p, figure { margin: 0; }
+    .masthead { background: #142a24; color: #f2f5ed; }
+    .masthead-inner, main { max-width: 1480px; margin: auto; padding-inline: clamp(16px, 3vw, 40px); }
+    .masthead-inner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 8px 20px; padding-block: 24px; }
+    h1 { font: 700 clamp(24px, 3vw, 36px) / 1.2 var(--serif); }
+    #total { color: #c1d5c7; font-size: .88rem; }
+    main { display: grid; grid-template-columns: 236px minmax(0, 1fr); align-items: start;
+      gap: 24px; padding-block: 24px 56px; }
+    .sidebar { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow: auto;
+      border: 1px solid var(--line); border-radius: 12px; padding: 14px 10px; background: var(--paper); }
+    .sidebar h2 { padding: 2px 10px 10px; font-size: .8rem; color: var(--muted); }
+    .category { display: flex; justify-content: space-between; gap: 8px; align-items: center;
+      padding: 8px 10px; border-radius: 7px; font-size: .89rem; color: var(--ink); text-decoration: none; }
+    .category:hover { background: var(--well); }
+    .category[aria-current] { background: var(--tint); color: var(--accent); font-weight: 700; }
+    .category-meta { display: inline-flex; align-items: center; gap: 5px; }
+    .cat-picked-dot { padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .68rem; font-weight: 700; }
+    .count { font-size: .79rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .category-picker { display: none; }
+    .gallery-toolbar { margin-bottom: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 14px; align-items: baseline; margin-bottom: 10px; }
+    .category-heading { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .section-head h2 { font: 700 clamp(20px, 2.2vw, 26px)/1.2 var(--serif); }
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    .search-wrap { position: relative; flex: 1 1 220px; min-width: 180px; }
+    .search-wrap input { width: 100%; padding: 7px 30px 7px 11px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); font-size: .86rem; }
+    .search-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); padding: 2px 6px; }
+    .chip-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .chip { padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--well); color: var(--ink-2); font-size: .79rem; font-weight: 600; }
+    .chip[aria-pressed="true"] { background: var(--tint); border-color: var(--tint-border); color: var(--accent); }
+    .density-group { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--well); }
+    .density-btn { padding: 4px 8px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: .76rem; font-weight: 600; }
+    .density-btn[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+    .card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--paper); overflow: hidden; }
+    .thumb { --image-inset: 12px; position: relative; flex: none; display: grid; place-items: center;
+      width: 100%; aspect-ratio: 4 / 3; padding: 0; overflow: hidden;
+      border: 0; border-bottom: 1px solid var(--line); background: #fff; cursor: zoom-in; }
+    .thumb img { position: absolute; inset: var(--image-inset); width: calc(100% - 2 * var(--image-inset));
+      height: calc(100% - 2 * var(--image-inset)); object-fit: contain; }
+    .missing { color: var(--muted); font-size: .84rem; }
+    figcaption { padding: 10px 12px; }
+    .figure-title { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      font-size: .9rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .figure-source { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--muted); font-size: .74rem; }
+    .pick { display: flex; align-items: center; gap: 7px; margin-top: auto; padding: 8px 12px; border-top: 1px solid var(--line);
+      color: var(--accent); font-size: .82rem; cursor: pointer; background: var(--well); }
+    .pick input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+    .card[data-selected=true] { background: #f6fbf8; border-color: #6ca188; }
+    .empty-state { padding: 36px 20px; text-align: center; border: 1px dashed var(--line-strong); border-radius: 12px; background: var(--paper); color: var(--muted); }
+    dialog { width: min(1080px, calc(100% - 28px)); max-height: calc(100dvh - 28px); padding: 0;
+      border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: var(--paper); }
+    dialog::backdrop { background: rgba(16, 30, 26, .72); }
+    .preview-head { display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    .preview-head h2 { font-size: 1rem; overflow-wrap: anywhere; }
+    .preview-head form { margin: 0; }
+    .close { border: 1px solid var(--line-strong); border-radius: 6px; padding: 5px 12px; background: var(--paper); white-space: nowrap; }
+    .preview-stage { position: relative; background: #fff; }
+    .preview-image { display: block; width: 100%; height: min(68dvh, 780px); object-fit: contain;
+      background: white; padding: 16px; }
+    .preview-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px;
+      border-radius: 50%; border: 1px solid var(--line-strong); background: rgba(255,255,255,.92); font-size: 1.3rem; }
+    .preview-nav.prev { left: 12px; }
+    .preview-nav.next { right: 12px; }
+    #preview-error { padding: 24px 18px; }
+    .preview-footer { display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px 14px; padding: 10px 18px; border-top: 1px solid var(--line); background: var(--well); }
+    .preview-footer code { color: var(--muted); overflow-wrap: anywhere; font-size: .78rem; }
+    @media (max-width: 760px) {
+      .masthead-inner { padding-block: 18px; }
+      main { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-top: 16px; }
+      .sidebar { display: none; }
+      .category-picker { display: grid; gap: 4px; font-size: .86rem; color: var(--muted); }
+      select { width: 100%; padding: 8px 10px; border: 1px solid var(--line-strong);
+        border-radius: 8px; background: var(--paper); color: var(--ink); }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr)); gap: 10px; }
+      .thumb { --image-inset: 7px; }
+      figcaption { padding: 8px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <h1>科研绘图范式库</h1>
+      <p id="total"></p>
+    </div>
+  </header>
+  <main>
+    <nav class="sidebar" aria-labelledby="nav-title">
+      <h2 id="nav-title">图型分类</h2>
+      <div id="categories"></div>
+    </nav>
+    <label class="category-picker">图型分类<select id="category-select"></select></label>
+    <section aria-labelledby="category-title">
+      <div class="gallery-toolbar">
+        <div class="section-head" aria-live="polite">
+          <div class="category-heading">
+            <h2 id="category-title"></h2>
+            <p class="count" id="category-count"></p>
+          </div>
+          <div id="category-summary"></div>
+        </div>
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <input id="search-query" type="search" placeholder="搜索图名、关键词或 ID…" aria-label="搜索参考图">
+            <button id="search-clear" class="search-clear" type="button" aria-label="清空搜索" hidden>×</button>
+          </div>
+          <button id="search-scope" class="chip" type="button" aria-pressed="true" title="有搜索词时是否跨全库匹配">搜全库</button>
+          <div id="source-filters" class="chip-group" role="group" aria-label="按来源筛选"></div>
+          <button id="picked-only" class="chip" type="button" aria-pressed="false" hidden>仅看已勾选 <span id="picked-only-count">0</span></button>
+          <div class="density-group" role="group" aria-label="卡片密度">
+            <button type="button" class="density-btn" data-density="compact" aria-pressed="false">紧凑</button>
+            <button type="button" class="density-btn" data-density="normal" aria-pressed="true">舒适</button>
+            <button type="button" class="density-btn" data-density="large" aria-pressed="false">大图</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" id="figures" data-density="normal"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <p id="empty-text">当前筛选条件下没有匹配的参考图。</p>
+        <button id="reset-filters" class="btn-sm" type="button" style="margin-top:10px">重置筛选</button>
+      </div>
+      <noscript>请启用 JavaScript 来浏览图型。</noscript>
+    </section>
+  </main>
+
+  <dialog id="preview" aria-labelledby="preview-title">
+    <div class="preview-head">
+      <div class="preview-head-meta">
+        <h2 id="preview-title"></h2>
+        <span id="preview-source" class="source-name"></span>
+        <span id="preview-pos" class="preview-pos"></span>
+      </div>
+      <form method="dialog"><button class="close" type="submit" autofocus>关闭</button></form>
+    </div>
+    <div class="preview-stage">
+      <button id="preview-prev" class="preview-nav prev" type="button" aria-label="上一张">‹</button>
+      <img class="preview-image" id="preview-image" alt="">
+      <button id="preview-next" class="preview-nav next" type="button" aria-label="下一张">›</button>
+    </div>
+    <p class="missing" id="preview-error" hidden>原图无法读取</p>
+    <div class="preview-footer">
+      <code id="preview-id"></code>
+      <div class="preview-actions">
+        <button id="preview-copy-id" class="btn-sm" type="button">复制 ID</button>
+        <a id="preview-link" class="btn-sm" target="_blank" rel="noopener">打开原图</a>
+        <button id="preview-pick" class="btn-sm" type="button" hidden>勾选参考图</button>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="figure-card">
+    <figure class="card">
+      <button class="thumb" type="button" aria-haspopup="dialog">
+        <img alt="" loading="lazy" decoding="async">
+        <span class="missing" hidden>图片无法读取</span>
+      </button>
+      <figcaption><p class="figure-title"></p><span class="figure-source"><span class="source-name"></span><span class="source-id"></span></span></figcaption>
+      <label class="pick" hidden><input type="checkbox"><span>勾选参考图</span></label>
+    </figure>
+  </template>
+
+  <script id="figure-data" type="application/json">__FIGURE_GALLERY_DATA__</script>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const { figures, categories } = JSON.parse(byId('figure-data').textContent);
+    const categorySelect = byId('category-select');
+    const preview = byId('preview');
+    const previewImage = byId('preview-image');
+    const previewError = byId('preview-error');
+    const sourceLabels = { gallery: 'Plot Is All You Need', rechart: 'ReChart', 'gallery-local': '本地图库' };
+    const categoryLinks = new Map();
+    const workbench = location.pathname === '/figures' && parent !== window ? parent.referenceWorkbench : null;
+
+    let searchQuery = '';
+    let searchAll = true;
+    let activeSource = 'all';
+    let pickedOnly = false;
+    let visibleFigures = [];
+    let previewIndex = -1;
+
+    const sourceCounts = new Map();
+    for (const figure of figures) {
+      sourceCounts.set(figure.source, (sourceCounts.get(figure.source) ?? 0) + 1);
+    }
+    const sourceSummary = Object.entries(sourceLabels)
+      .filter(([source]) => sourceCounts.has(source))
+      .map(([source, label]) => `${label} ${sourceCounts.get(source)}`);
+    byId('total').textContent = [`${figures.length} 张参考图`, ...sourceSummary].join(' · ');
+    if (workbench) byId('category-summary').append(byId('total'));
+
+    // Build source filter chips
+    const sourceFilters = byId('source-filters');
+    const makeChip = (label, value) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.textContent = label;
+      btn.dataset.source = value;
+      btn.setAttribute('aria-pressed', String(value === activeSource));
+      btn.addEventListener('click', () => {
+        activeSource = value;
+        for (const c of sourceFilters.querySelectorAll('.chip')) {
+          c.setAttribute('aria-pressed', String(c.dataset.source === activeSource));
+        }
+        renderCurrentView();
+      });
+      return btn;
+    };
+    sourceFilters.append(makeChip('全部来源', 'all'));
+    for (const [source, label] of Object.entries(sourceLabels)) {
+      if (sourceCounts.has(source)) sourceFilters.append(makeChip(label, source));
+    }
+
+    for (const category of categories) {
+      const link = document.createElement('a');
+      link.className = 'category';
+      link.href = `#${encodeURIComponent(category.id)}`;
+      const label = document.createElement('span');
+      label.textContent = category.label;
+      const meta = document.createElement('span');
+      meta.className = 'category-meta';
+      const pickedDot = document.createElement('span');
+      pickedDot.className = 'cat-picked-dot';
+      pickedDot.hidden = true;
+      const count = document.createElement('span');
+      count.className = 'count';
+      count.textContent = category.figures.length;
+      meta.append(pickedDot, count);
+      link.append(label, meta);
+      byId('categories').append(link);
+      categoryLinks.set(category.id, { link, pickedDot });
+      categorySelect.add(new Option(`${category.label}（${category.figures.length}）`, category.id));
+    }
+
+    if (workbench) {
+      byId('picked-only').hidden = false;
+      byId('preview-pick').hidden = false;
+    }
+
+    function currentCategory() {
+      return categories.find((item) => `#${encodeURIComponent(item.id)}` === location.hash) ?? categories[0];
+    }
+
+    function updatePreviewControls() {
+      const figure = visibleFigures[previewIndex];
+      if (!figure) return;
+      byId('preview-title').textContent = figure.title;
+      byId('preview-source').textContent = sourceLabels[figure.source] ?? figure.source;
+      byId('preview-source').dataset.source = figure.source;
+      byId('preview-pos').textContent = `${previewIndex + 1} / ${visibleFigures.length}`;
+      byId('preview-id').textContent = figure.id;
+      byId('preview-link').href = figure.image;
+      previewImage.hidden = false;
+      previewError.hidden = true;
+      previewImage.alt = figure.title;
+      previewImage.src = figure.image;
+      byId('preview-prev').disabled = previewIndex <= 0;
+      byId('preview-next').disabled = previewIndex >= visibleFigures.length - 1;
+      if (workbench) {
+        const picked = workbench.selections('figure').has(figure.id);
+        const btn = byId('preview-pick');
+        btn.classList.toggle('is-picked', picked);
+        btn.textContent = picked ? '✓ 已勾选' : '勾选参考图';
+      }
+    }
+
+    function openPreviewAt(index) {
+      previewIndex = index;
+      updatePreviewControls();
+      if (!preview.open) preview.showModal();
+    }
+
+    function makeCard(figure, index) {
+      const card = byId('figure-card').content.cloneNode(true);
+      const button = card.querySelector('button');
+      const image = card.querySelector('img');
+      const title = card.querySelector('.figure-title');
+      const missing = card.querySelector('.missing');
+      title.textContent = figure.title;
+      title.title = figure.title;
+      const shortId = figure.id.split('/').at(-1).split('__')[0];
+      card.querySelector('.source-name').textContent = sourceLabels[figure.source] ?? figure.source;
+      card.querySelector('.source-name').dataset.source = figure.source;
+      card.querySelector('.source-id').textContent = shortId;
+      card.querySelector('.source-id').title = figure.id;
+      button.setAttribute('aria-label', `放大查看 ${figure.title}（${shortId}）`);
+      button.addEventListener('click', () => openPreviewAt(index));
+      image.addEventListener('error', () => {
+        image.hidden = true;
+        missing.hidden = false;
+      });
+      image.src = figure.image;
+      if (workbench) {
+        const picker = card.querySelector('.pick');
+        const checkbox = picker.querySelector('input');
+        picker.hidden = false;
+        checkbox.dataset.refId = figure.id;
+        checkbox.setAttribute('aria-label', `勾选参考图 ${figure.title}（${shortId}）`);
+        checkbox.addEventListener('change', async () => {
+          checkbox.disabled = true;
+          const ok = await workbench.select('figure', figure.id, checkbox.checked);
+          checkbox.disabled = false;
+          if (ok) workbench.notify?.(checkbox.checked ? '已勾选参考图' : '已取消勾选参考图');
+          syncPicks();
+        });
+      }
+      return card;
+    }
+
+    function syncPicks() {
+      if (!workbench) return;
+      const picks = workbench.selections('figure');
+      byId('picked-only-count').textContent = picks.size;
+      for (const checkbox of byId('figures').querySelectorAll('.pick input')) {
+        checkbox.checked = picks.has(checkbox.dataset.refId);
+        checkbox.closest('.card').dataset.selected = String(checkbox.checked);
+        checkbox.nextElementSibling.textContent = checkbox.checked ? '✓ 已勾选' : '勾选参考图';
+      }
+      for (const category of categories) {
+        const count = category.figures.filter(idx => picks.has(figures[idx].id)).length;
+        const entry = categoryLinks.get(category.id);
+        if (entry) {
+          entry.pickedDot.hidden = count === 0;
+          entry.pickedDot.textContent = count;
+        }
+      }
+      if (preview.open) updatePreviewControls();
+    }
+
+    function renderCurrentView() {
+      const category = currentCategory();
+      if (!category) {
+        byId('category-title').textContent = '图库暂无参考图';
+        return;
+      }
+      const previous = byId('categories').querySelector('[aria-current]');
+      previous?.removeAttribute('aria-current');
+      categoryLinks.get(category.id)?.link.setAttribute('aria-current', 'true');
+      categorySelect.value = category.id;
+
+      const q = searchQuery.trim().toLowerCase();
+      const crossSearch = Boolean(q && searchAll) || pickedOnly;
+      const pool = crossSearch ? figures : category.figures.map(idx => figures[idx]);
+      const picks = workbench ? workbench.selections('figure') : new Map();
+
+      visibleFigures = pool.filter(figure => {
+        if (activeSource !== 'all' && figure.source !== activeSource) return false;
+        if (pickedOnly && !picks.has(figure.id)) return false;
+        if (q && !`${figure.title} ${figure.id}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (pickedOnly) {
+        byId('category-title').textContent = '已勾选参考图';
+      } else if (q && searchAll) {
+        byId('category-title').textContent = `全库搜索：“${searchQuery.trim()}”`;
+      } else {
+        byId('category-title').textContent = category.label;
+      }
+      byId('category-count').textContent = `${visibleFigures.length} 张`;
+
+      const cards = document.createDocumentFragment();
+      visibleFigures.forEach((figure, idx) => cards.append(makeCard(figure, idx)));
+      byId('figures').replaceChildren(cards);
+      byId('empty-state').hidden = visibleFigures.length > 0;
+      syncPicks();
+    }
+
+    byId('search-query').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      byId('search-clear').hidden = !searchQuery;
+      renderCurrentView();
+    });
+
+    byId('search-clear').addEventListener('click', () => {
+      searchQuery = '';
+      byId('search-query').value = '';
+      byId('search-clear').hidden = true;
+      renderCurrentView();
+    });
+
+    byId('search-scope').addEventListener('click', () => {
+      searchAll = !searchAll;
+      byId('search-scope').setAttribute('aria-pressed', String(searchAll));
+      renderCurrentView();
+    });
+
+    byId('picked-only').addEventListener('click', () => {
+      pickedOnly = !pickedOnly;
+      byId('picked-only').setAttribute('aria-pressed', String(pickedOnly));
+      renderCurrentView();
+    });
+
+    byId('reset-filters').addEventListener('click', () => {
+      searchQuery = '';
+      byId('search-query').value = '';
+      byId('search-clear').hidden = true;
+      activeSource = 'all';
+      pickedOnly = false;
+      byId('picked-only').setAttribute('aria-pressed', 'false');
+      for (const c of sourceFilters.querySelectorAll('.chip')) {
+        c.setAttribute('aria-pressed', String(c.dataset.source === 'all'));
+      }
+      renderCurrentView();
+    });
+
+    document.querySelector('.density-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('.density-btn');
+      if (!btn) return;
+      byId('figures').dataset.density = btn.dataset.density;
+      for (const b of document.querySelectorAll('.density-btn')) {
+        b.setAttribute('aria-pressed', String(b === btn));
+      }
+    });
+
+    byId('preview-prev').addEventListener('click', () => {
+      if (previewIndex > 0) openPreviewAt(previewIndex - 1);
+    });
+    byId('preview-next').addEventListener('click', () => {
+      if (previewIndex < visibleFigures.length - 1) openPreviewAt(previewIndex + 1);
+    });
+    preview.addEventListener('click', (e) => {
+      if (e.target === preview) preview.close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!preview.open) return;
+      if (e.key === 'ArrowLeft' && previewIndex > 0) {
+        e.preventDefault();
+        openPreviewAt(previewIndex - 1);
+      } else if (e.key === 'ArrowRight' && previewIndex < visibleFigures.length - 1) {
+        e.preventDefault();
+        openPreviewAt(previewIndex + 1);
+      }
+    });
+
+    byId('preview-copy-id').addEventListener('click', async () => {
+      const id = byId('preview-id').textContent;
+      try {
+        await navigator.clipboard.writeText(id);
+        workbench?.notify?.('已复制图表 ID');
+      } catch {
+        workbench?.notify?.('请手动选中 ID 复制', 'warm');
+      }
+    });
+
+    byId('preview-pick').addEventListener('click', async () => {
+      const figure = visibleFigures[previewIndex];
+      if (!figure || !workbench) return;
+      const next = !workbench.selections('figure').has(figure.id);
+      const btn = byId('preview-pick');
+      btn.disabled = true;
+      const ok = await workbench.select('figure', figure.id, next);
+      btn.disabled = false;
+      if (ok) workbench.notify?.(next ? '已勾选参考图' : '已取消勾选参考图');
+      if (pickedOnly && !next) {
+        preview.close();
+        renderCurrentView();
+      } else {
+        syncPicks();
+      }
+    });
+
+    categorySelect.addEventListener('change', () => { location.hash = encodeURIComponent(categorySelect.value); });
+    addEventListener('hashchange', () => {
+      pickedOnly = false;
+      byId('picked-only').setAttribute('aria-pressed', 'false');
+      renderCurrentView();
+      window.scrollTo(0, 0);
+    });
+    previewImage.addEventListener('error', () => {
+      previewImage.hidden = true;
+      previewError.hidden = false;
+    });
+    if (workbench) parent.addEventListener('reference-selection', () => {
+      if (pickedOnly) renderCurrentView();
+      else syncPicks();
+    });
+    renderCurrentView();
+  </script>
+</body>
+</html>

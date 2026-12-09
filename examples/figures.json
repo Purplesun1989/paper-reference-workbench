@@ -1,0 +1,134 @@
+[
+  {
+    "id": "gallery/alluvial-stages-outlined",
+    "title": "冲积图（五个阶段，带黑描边的竖条做节点，半透明飘带，横向虚线做刻度）",
+    "source": "gallery",
+    "image": "figures/alluvial-stages-outlined.png",
+    "types": [
+      "diagram"
+    ]
+  },
+  {
+    "id": "gallery/bubble-matrix-upper",
+    "title": "上三角气泡矩阵（大小和颜色双重编码，图例嵌在空白角）",
+    "source": "gallery",
+    "image": "figures/bubble-matrix-upper.png",
+    "types": [
+      "scatter"
+    ]
+  },
+  {
+    "id": "gallery/dependence-small-multiples",
+    "title": "依赖图小多图（3×3，散点按贡献值着色，红色平滑线，黑色虚线标零）",
+    "source": "gallery",
+    "image": "figures/dependence-small-multiples.png",
+    "types": [
+      "scatter",
+      "combo_multi_panel"
+    ]
+  },
+  {
+    "id": "gallery/grouped-stacked-rounded-bars",
+    "title": "分组堆叠柱状图（三个情景各三根柱，圆角色块，顶部写合计，虚线空框标缺失部分）",
+    "source": "gallery",
+    "image": "figures/grouped-stacked-rounded-bars.png",
+    "types": [
+      "bar"
+    ]
+  },
+  {
+    "id": "gallery/interaction-ring-waterfall",
+    "title": "环形交互网络图（两套配色并排）加 SHAP 瀑布图（箭头形柱子）",
+    "source": "gallery",
+    "image": "figures/interaction-ring-waterfall.png",
+    "types": [
+      "bar",
+      "combo_multi_panel"
+    ]
+  },
+  {
+    "id": "gallery/model-results-panel",
+    "title": "分类模型结果一页图（分类指标柱、混淆矩阵、ROC、蜂群图、两幅依赖图）",
+    "source": "gallery",
+    "image": "figures/model-results-panel.png",
+    "types": [
+      "bar",
+      "combo_multi_panel"
+    ]
+  },
+  {
+    "id": "gallery/pred-vs-obs-model-grid",
+    "title": "预测值对实测值散点（3×3 对比九个模型，按误差着色，虚线误差带，红框突出主角面板）",
+    "source": "gallery",
+    "image": "figures/pred-vs-obs-model-grid.png",
+    "types": [
+      "scatter",
+      "combo_multi_panel"
+    ]
+  },
+  {
+    "id": "gallery/raincloud-median-badges",
+    "title": "雨云图（十组，左侧点云加右侧半小提琴，圆标写中位数，每组一色）",
+    "source": "gallery",
+    "image": "figures/raincloud-median-badges.png",
+    "types": [
+      "box_violin"
+    ]
+  },
+  {
+    "id": "gallery/ranked-bars-rose-ring",
+    "title": "排序横向柱状图 + 嵌入式玫瑰环（图例兼做变量说明）",
+    "source": "gallery",
+    "image": "figures/ranked-bars-rose-ring.png",
+    "types": [
+      "bar",
+      "pie_donut"
+    ]
+  },
+  {
+    "id": "gallery/shap-bars-beeswarm-spine",
+    "title": "SHAP 重要性横向柱 + 蜂群图背靠背（共用特征轴，左下嵌螺旋玫瑰图）",
+    "source": "gallery",
+    "image": "figures/shap-bars-beeswarm-spine.png",
+    "types": [
+      "bar",
+      "scatter"
+    ]
+  },
+  {
+    "id": "gallery/shap-beeswarm-blue-pink",
+    "title": "SHAP 蜂群图（蓝到粉红的柔和渐变，点线行引导，含交互项）",
+    "source": "gallery",
+    "image": "figures/shap-beeswarm-blue-pink.png",
+    "types": [
+      "scatter"
+    ]
+  },
+  {
+    "id": "gallery/stacked-bars-two-part-rank",
+    "title": "堆叠横向柱状图（每根柱子分蓝和粉两段，标题压在通栏横线下）",
+    "source": "gallery",
+    "image": "figures/stacked-bars-two-part-rank.png",
+    "types": [
+      "bar"
+    ]
+  },
+  {
+    "id": "gallery/stacked-percent-bars-ribbons",
+    "title": "百分比堆叠柱状图（柱间用淡色带连接，三类成分逐月变化）",
+    "source": "gallery",
+    "image": "figures/stacked-percent-bars-ribbons.png",
+    "types": [
+      "bar"
+    ]
+  },
+  {
+    "id": "gallery/violin-median-badges",
+    "title": "小提琴图（十组，灰色须线贯穿，圆标写中位数，每组一色）",
+    "source": "gallery",
+    "image": "figures/violin-median-badges.png",
+    "types": [
+      "box_violin"
+    ]
+  }
+]

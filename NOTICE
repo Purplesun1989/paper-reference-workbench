@@ -1,0 +1,10 @@
+Required Notice: Copyright (c) 2026 Purplesun1989
+
+The original Paper Reference Workbench code, documentation and demonstration
+text are offered under PolyForm Noncommercial License 1.0.0.
+
+figure_gallery.html.in, the upstream-derived portions of build_figure_gallery.py,
+and the example plot images in examples/figures/ come from Plot Is All You Need.
+Copyright (c) 2026 liou_hai. These upstream materials retain their MIT license,
+which is reproduced in LICENSE.plot-is-all-you-need.
+Upstream: https://github.com/liouhai/plot-is-all-you-need

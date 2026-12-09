@@ -1,0 +1,256 @@
+{
+  "papers": {
+    "md-038fd87f3f7303b92e61": {
+      "title": "Reading calibration plots across groups",
+      "markdown": "calibration.md",
+      "markdown_sha256": "21f23a0acfb180d78534ae2e2a6eb48c48145df33eb7ef6978c0c867b163c3e6"
+    },
+    "md-94f76333316345a56308": {
+      "title": "Comparing annotation and scoring decisions",
+      "markdown": "evaluation.md",
+      "markdown_sha256": "d8b209786b6b8a3ad10f5686a3dc152d538dd06f2e21ff8d391bddef5e421fc0"
+    },
+    "md-a22c50df3317b4686207": {
+      "title": "Passage retrieval across query groups",
+      "markdown": "retrieval.md",
+      "markdown_sha256": "8b710c9494c40e6b5b4561b42901c14bdb48d386500a6fe21e6e6826a5841029"
+    }
+  },
+  "references": [
+    {
+      "id": "md-038fd87f3f7303b92e61:L5-5:049333d3d69c",
+      "paper_id": "md-038fd87f3f7303b92e61",
+      "section": "Abstract",
+      "heading": "Abstract",
+      "lines": [
+        5,
+        5
+      ],
+      "words": 26,
+      "quote": "We demonstrate a groupwise comparison of calibration plots using synthetic observations. The example shows how averaging can hide differences in the behavior of two displayed groups.",
+      "quote_sha256": "049333d3d69c34c046fe9ef11148be1ef06518a8f09e4a6925ef0fc103692dc2"
+    },
+    {
+      "id": "md-038fd87f3f7303b92e61:L9-9:51f77984026e",
+      "paper_id": "md-038fd87f3f7303b92e61",
+      "section": "Method / Data",
+      "heading": "Method",
+      "lines": [
+        9,
+        9
+      ],
+      "words": 28,
+      "quote": "We generate two groups with equal sample sizes and keep their grouping labels throughout the analysis. The plots use the same bins and axis ranges across all panels.",
+      "quote_sha256": "51f77984026e184bcb0f85573b3a80507462182caf0dea77da6d4eceacfd098d"
+    },
+    {
+      "id": "md-038fd87f3f7303b92e61:L13-13:cdc7fa313edd",
+      "paper_id": "md-038fd87f3f7303b92e61",
+      "section": "Results / Analysis",
+      "heading": "Results",
+      "lines": [
+        13,
+        13
+      ],
+      "words": 27,
+      "quote": "The aggregate curve remained close to the diagonal across the central bins. In the subgroup panels, deviations had opposite directions and canceled when the groups were combined.",
+      "quote_sha256": "cdc7fa313eddee05d036906f00db20ebd4d54101dc22cad7f9246f75bdb79a80"
+    },
+    {
+      "id": "md-038fd87f3f7303b92e61:L15-15:dfe0d7b6e5fe",
+      "paper_id": "md-038fd87f3f7303b92e61",
+      "section": "Results / Analysis",
+      "heading": "Results",
+      "lines": [
+        15,
+        15
+      ],
+      "words": 27,
+      "quote": "Calibration estimates for the extreme bins varied more across reruns. The wider intervals coincided with fewer observations, so these bins provide less precise evidence about group differences.",
+      "quote_sha256": "dfe0d7b6e5fe8efeb30eb18f51f612b504a8b72bcb51bf6a0ef816ac2cf655f4"
+    },
+    {
+      "id": "md-038fd87f3f7303b92e61:L17-17:aba59710772f",
+      "paper_id": "md-038fd87f3f7303b92e61",
+      "section": "Results / Analysis",
+      "heading": "Results",
+      "lines": [
+        17,
+        17
+      ],
+      "words": 27,
+      "quote": "Both displays led to the same ordering for the middle bins. The ordering was more sensitive to bin boundaries at the extremes, where fewer observations were available.",
+      "quote_sha256": "aba59710772f851e664dbb9114b5f42f98bb6aed03debf72b99f4b2c52524da0"
+    },
+    {
+      "id": "md-038fd87f3f7303b92e61:L21-21:2d3cb356ed04",
+      "paper_id": "md-038fd87f3f7303b92e61",
+      "section": "Conclusion",
+      "heading": "Conclusion",
+      "lines": [
+        21,
+        21
+      ],
+      "words": 29,
+      "quote": "Showing the group curves alongside the aggregate makes the source of the overall pattern visible. The demonstration provides an example of how to qualify conclusions supported by sparse bins.",
+      "quote_sha256": "2d3cb356ed041bc14d753da18f0915e9480671a8036935a9f12fa1793748325a"
+    },
+    {
+      "id": "md-94f76333316345a56308:L5-5:cb891fcec0ef",
+      "paper_id": "md-94f76333316345a56308",
+      "section": "Related Work / Background",
+      "heading": "Related Work",
+      "lines": [
+        5,
+        5
+      ],
+      "words": 28,
+      "quote": "Previous studies distinguish agreement on labels from agreement on the evidence attached to those labels. We use that distinction to frame our comparison of the two scoring rules.",
+      "quote_sha256": "cb891fcec0ef5e285ea23993cf24a722de88d2b660d9f8948bab3644de8967f3"
+    },
+    {
+      "id": "md-94f76333316345a56308:L9-9:72fea723acc7",
+      "paper_id": "md-94f76333316345a56308",
+      "section": "Experimental Setup",
+      "heading": "Experimental Setup",
+      "lines": [
+        9,
+        9
+      ],
+      "words": 27,
+      "quote": "Each scorer receives the same set of model predictions and the same annotation file. We report decisions at the instance level before aggregating across the evaluation collection.",
+      "quote_sha256": "72fea723acc7588b56bc1500c1f835973af90795d8e527af071bc0fe869da93b"
+    },
+    {
+      "id": "md-94f76333316345a56308:L13-13:ec66f6743611",
+      "paper_id": "md-94f76333316345a56308",
+      "section": "Results / Analysis",
+      "heading": "Results",
+      "lines": [
+        13,
+        13
+      ],
+      "words": 29,
+      "quote": "The two rules returned similar aggregate values for the full set. Their decisions differed most on items with multiple acceptable phrasings, where the same prediction could receive different scores.",
+      "quote_sha256": "ec66f6743611e92be0c66e693b29538095716d0f72d918fe2772bdfb5d796f64"
+    },
+    {
+      "id": "md-94f76333316345a56308:L15-15:43bcc2b87176",
+      "paper_id": "md-94f76333316345a56308",
+      "section": "Results / Analysis",
+      "heading": "Results",
+      "lines": [
+        15,
+        15
+      ],
+      "words": 29,
+      "quote": "Agreement was higher for short instances with a single explicit cue. This pattern was visible in both collections, although the difference was smaller in the collection with shorter passages.",
+      "quote_sha256": "43bcc2b87176a5b2f7bb45c46b8bcdc4bc57158193ae14eff7415ba4789bae99"
+    },
+    {
+      "id": "md-94f76333316345a56308:L17-17:8ad561d7fa62",
+      "paper_id": "md-94f76333316345a56308",
+      "section": "Results / Analysis",
+      "heading": "Results",
+      "lines": [
+        17,
+        17
+      ],
+      "words": 28,
+      "quote": "For items with repeated mentions, the relaxed rule accepted more predictions. Inspection of the disagreements showed that repeated mentions could refer to distinct participants in the same passage.",
+      "quote_sha256": "8ad561d7fa629f95d07eb02b938541149b2fe471b0c02d91b88a30f443f7b578"
+    },
+    {
+      "id": "md-94f76333316345a56308:L21-21:00e410b4517e",
+      "paper_id": "md-94f76333316345a56308",
+      "section": "Discussion / Limitations",
+      "heading": "Discussion",
+      "lines": [
+        21,
+        21
+      ],
+      "words": 25,
+      "quote": "The agreement figures describe scoring behavior on a fixed set of predictions. A different prediction distribution could change the relative frequency of the disagreement types.",
+      "quote_sha256": "00e410b4517ed8bbe49cb9f8cd6fabd4fe7e2310f67aaf19ee4004fa391ab73c"
+    },
+    {
+      "id": "md-a22c50df3317b4686207:L5-5:0efdc15a29ff",
+      "paper_id": "md-a22c50df3317b4686207",
+      "section": "Introduction",
+      "heading": "Introduction",
+      "lines": [
+        5,
+        5
+      ],
+      "words": 26,
+      "quote": "Retrieval benchmarks often summarize performance with a single aggregate measure. We examine whether that summary captures the behavior of the model on short and long queries.",
+      "quote_sha256": "0efdc15a29ffa9555c4b5242e796ba78352658cd786447d3ed36bda6666557b5"
+    },
+    {
+      "id": "md-a22c50df3317b4686207:L9-9:b90a89a4b60b",
+      "paper_id": "md-a22c50df3317b4686207",
+      "section": "Method / Data",
+      "heading": "Method",
+      "lines": [
+        9,
+        9
+      ],
+      "words": 28,
+      "quote": "We group queries by length before scoring each retrieved passage. All runs use the same candidate set so that differences in coverage can be compared across retrieval methods.",
+      "quote_sha256": "b90a89a4b60baffe60d5436b0e8eebff34d76853ed60c7eb23cb86468a3fefdb"
+    },
+    {
+      "id": "md-a22c50df3317b4686207:L13-13:f95b4c9b930d",
+      "paper_id": "md-a22c50df3317b4686207",
+      "section": "Results / Analysis",
+      "heading": "Results",
+      "lines": [
+        13,
+        13
+      ],
+      "words": 29,
+      "quote": "Overall, the revised retriever found more relevant passages on the demonstration collection. The gains came mainly from longer queries with rare terms, while coverage for short queries changed little.",
+      "quote_sha256": "f95b4c9b930d19624f214fafd12fc6efff5a15b3d6c7f3bce94b73671eb07bb4"
+    },
+    {
+      "id": "md-a22c50df3317b4686207:L15-15:50b5ab0f7cf5",
+      "paper_id": "md-a22c50df3317b4686207",
+      "section": "Results / Analysis",
+      "heading": "Results",
+      "lines": [
+        15,
+        15
+      ],
+      "words": 26,
+      "quote": "The two systems reached similar precision among their first results. However, the overlap between their retrieved passages was smaller for queries that contained several distinct clues.",
+      "quote_sha256": "50b5ab0f7cf5a90c2bf3312b1c8d8de74429a8f718b296cc9b81744a0029cf99"
+    },
+    {
+      "id": "md-a22c50df3317b4686207:L19-19:09ffea030afd",
+      "paper_id": "md-a22c50df3317b4686207",
+      "section": "Discussion / Limitations",
+      "heading": "Limitations",
+      "lines": [
+        19,
+        19
+      ],
+      "words": 31,
+      "quote": "The collection covers a narrow range of search topics and document lengths. The results therefore describe the queries included in this study, and performance on other collections remains to be tested.",
+      "quote_sha256": "09ffea030afd82bc4b24595a4f6a5d3c29fcaf70f5c9aa520a2193a9a50c908b"
+    },
+    {
+      "id": "md-a22c50df3317b4686207:L23-23:9a667dc61ccb",
+      "paper_id": "md-a22c50df3317b4686207",
+      "section": "Conclusion",
+      "heading": "Conclusion",
+      "lines": [
+        23,
+        23
+      ],
+      "words": 26,
+      "quote": "The groupwise breakdown clarifies where the revised retriever improved passage coverage. Future work can test whether the same pattern holds in collections with different query distributions.",
+      "quote_sha256": "9a667dc61ccbc36788894e9ad77368e42d4c47f874819e5dee9fea8807ff1a22"
+    }
+  ],
+  "corpus_version": "a60f5a7c8f6c101359e908ca3123707d4c2b758f1bb766225cf9d0903572fb95"
+}

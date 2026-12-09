@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>论文修辞工作台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f3f3ef;
+      --paper: #fdfdfa;
+      --ink: #1b2826;
+      --muted: #535f5a;
+      --line: #d8ded5;
+      --accent: #174e45;
+      --tint: #e3eee6;
+      --serif: Georgia, 'Noto Serif SC', 'Songti SC', SimSun, serif;
+      --sans: 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
+      font: 15px / 1.55 var(--sans);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button, summary, select, input[type=checkbox] { cursor: pointer; }
+    button, textarea, select, input { color: inherit; }
+    button:focus-visible, summary:focus-visible, textarea:focus-visible, select:focus-visible,
+    input:focus-visible { outline: 3px solid #367d71; outline-offset: 3px; }
+    button:disabled { cursor: default; opacity: .48; }
+    [hidden] { display: none !important; }
+    .masthead { background: #172d29; color: #f2f5ed; }
+    .masthead-inner { max-width: 1400px; padding: 25px 50px; margin: auto; display: flex;
+      justify-content: space-between; align-items: center; gap: 24px; }
+    .wordmark { display: flex; align-items: center; gap: 13px; font-weight: 650; letter-spacing: .03em; }
+    .mark { width: 30px; height: 30px; background: #b7d7bb; color: #183c34;
+      border-radius: 5px; display: grid; place-items: center; font: bold 22px / 1 var(--serif); }
+    .corpus-count { font-size: .85rem; color: #c1d5c7; }
+    main { max-width: 1400px; margin: auto; padding: 37px 50px 60px; }
+    .intro { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin-bottom: 29px; }
+    h1 { font: 700 clamp(29px, 4.2vw, 55px) / 1.14 var(--serif); margin: 0 0 12px; letter-spacing: -.04em; }
+    h2 { font-size: 1.12rem; line-height: 1.3; margin: 0; }
+    p { margin: 0; }
+    .subtle { color: var(--muted); }
+    .workspace { display: grid; grid-template-columns: minmax(290px, .85fr) minmax(0, 1.75fr); gap: 25px; align-items: start; }
+    .editor { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; padding: 20px; min-width: 0; }
+    .editor-header, .results-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .results-header { flex-wrap: wrap; margin-bottom: 8px; position: sticky; top: 0; z-index: 1;
+      background: var(--canvas); padding: 5px 0; }
+    .button { border: 1px solid var(--line); background: var(--paper); border-radius: 7px; padding: 9px 13px;
+      font-size: .85rem; font-weight: 650; line-height: 1.4; min-height: 39px; }
+    .button:not(:disabled):hover { border-color: #789486; background: #f2f7f0; }
+    .primary { background: var(--accent); color: white; border-color: var(--accent); }
+    .primary:not(:disabled):hover { background: #236255; color: white; }
+    .text-button { background: transparent; color: var(--accent); border: 0; text-decoration: underline;
+      text-underline-offset: 3px; padding: 4px 0; font-size: .83rem; }
+    .toolbar, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+    .results-actions { justify-content: flex-end; }
+    label.field { display: block; font-weight: 650; font-size: .83rem; margin-bottom: 5px; }
+    .field-group { margin-top: 14px; }
+    textarea, select, input[type=text] { width: 100%; border: 1px solid #ccd5ca; border-radius: 7px;
+      padding: 9px 10px; background: #fff; min-width: 0; }
+    textarea { display: block; resize: vertical; line-height: 1.52; }
+    #target, #draft { font: 1rem / 1.56 var(--serif); min-height: 149px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    #find { width: 100%; margin-top: 17px; }
+    .status { line-height: 1.5; font-size: .84rem; color: var(--muted); }
+    .status[data-error=true] { color: #923624; }
+    #notice { min-height: 1.5em; margin-top: 12px; overflow-wrap: anywhere; }
+    .editor details { border-top: 1px solid var(--line); margin-top: 13px; padding-top: 12px; }
+    summary { font-size: .86rem; font-weight: 650; color: var(--accent); }
+    details p { font-size: .83rem; margin: 8px 0; }
+    .results { min-width: 0; }
+    .results-title { display: flex; gap: 8px; align-items: center; }
+    .selected-count { font: 650 .76rem / 1.4 var(--sans); color: var(--accent); background: var(--tint);
+      border: 1px solid #c7dbc9; border-radius: 5px; padding: 3px 7px; white-space: nowrap; }
+    #result-meta { margin-bottom: 11px; min-height: 1.5em; }
+    #candidate-list { display: grid; gap: 11px; }
+    .candidate { background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+      padding: 16px 20px 16px 17px; min-width: 0; }
+    .candidate[data-selected=true] { border-color: #749481; border-left: 4px solid var(--accent); padding-left: 14px;
+      background: #f7fbf5; }
+    .candidate-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; column-gap: 10px; }
+    .rank { font: 1.03rem / 1.3 var(--serif); color: var(--accent); font-variant-numeric: tabular-nums; min-width: 20px; }
+    h3 { font: 700 1.02rem / 1.35 var(--serif); margin: 0; overflow-wrap: anywhere; }
+    .pick { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: .83rem; color: var(--accent); }
+    .pick input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+    .metadata { color: var(--muted); font-size: .79rem; margin: 6px 0 8px; }
+    blockquote { padding: 0 0 0 13px; border-left: 2px solid #d2ddd0; margin: 0;
+      font: 1.06rem / 1.58 var(--serif); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .why { font-size: .79rem; color: #3f5950; margin-top: 10px; }
+    .source { margin-top: 8px; }
+    .source summary { color: var(--muted); font-size: .76rem; }
+    .source code { font-size: .74rem; overflow-wrap: anywhere; }
+    .selection-note { margin-top: 10px; }
+    .selection-note input { font-size: .85rem; }
+    #empty { border: 1px dashed #9fae9e; background: #f8faf5; border-radius: 10px; padding: 43px 25px; }
+    dialog { width: min(640px, calc(100% - 28px)); border: 1px solid var(--line); border-radius: 10px; padding: 20px; background: var(--paper); }
+    dialog::backdrop { background: #172d2980; }
+    dialog textarea { height: 240px; margin: 10px 0; font-family: monospace; }
+    @media (max-width: 920px) {
+      .masthead-inner, main { padding-left: 24px; padding-right: 24px; }
+      .workspace { gap: 17px; grid-template-columns: minmax(258px, .8fr) minmax(0, 1.3fr); }
+    }
+    @media (max-width: 690px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .masthead-inner, main { padding-left: 15px; padding-right: 15px; }
+      .masthead-inner { padding-top: 14px; padding-bottom: 14px; }
+      main { padding-top: 23px; }
+      .intro { align-items: start; flex-direction: column; gap: 12px; margin-bottom: 19px; }
+      .candidate { padding: 13px; }
+      .candidate[data-selected=true] { padding-left: 10px; }
+      .candidate-head { column-gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead"><div class="masthead-inner">
+    <div class="wordmark"><span class="mark" aria-hidden="true">¶</span>论文修辞工作台</div>
+    <div class="corpus-count" id="corpus-count"></div>
+  </div></header>
+  <main>
+    <div class="intro">
+      <div><h1>选一段值得借鉴的写法</h1><p class="subtle">贴上原稿，读参考段落，勾选后自己改写或交给 Agent。</p></div>
+      <button class="button" id="import" type="button">导入候选或选择 JSON</button>
+      <input type="file" accept=".json,application/json" id="import-file" hidden>
+    </div>
+    <div class="workspace">
+      <section class="editor" aria-labelledby="editor-heading">
+        <div class="editor-header"><h2 id="editor-heading">原稿</h2><button class="text-button" id="example" type="button">试用示例</button></div>
+        <form id="search-form">
+          <div class="field-group">
+            <label class="field" for="target">要修改的段落</label>
+            <textarea required id="target" placeholder="在这里粘贴英文段落或 LaTeX。" spellcheck="false"></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="field-group"><label class="field" for="section">论文位置</label><select id="section"></select></div>
+            <div class="field-group"><label class="field" for="purpose">想改哪里</label><select id="purpose"></select></div>
+          </div>
+          <div class="field-group"><label class="field" for="task-note">想借的写法（可选，也会交给 Agent）</label>
+            <input type="text" id="task-note" placeholder="例如：区分整体趋势和单项例外" maxlength="500">
+          </div>
+          <button class="button primary" id="find" type="submit">找 8 段参考</button>
+        </form>
+        <div class="status" id="notice" role="status" aria-live="polite"></div>
+        <details id="agent-task"><summary>让 Agent 先选候选</summary>
+          <p class="subtle">导出原稿和修辞目标给 Agent，把它返回的候选 JSON 导入后再勾选。</p>
+          <button class="button" id="export-task" type="button">导出检索任务 JSON</button>
+        </details>
+        <details id="draft-panel"><summary>自己改写</summary>
+          <div class="field-group"><label class="field" for="draft">试稿</label><textarea id="draft" spellcheck="false" placeholder="在这里写改稿。"></textarea></div>
+          <p class="status" id="draft-status" hidden>试稿来自另一版原稿。可以下载它，或从当前原稿重新开始。</p>
+          <div class="actions field-group">
+            <button class="button" id="start-draft" type="button">从原稿开始</button>
+            <button class="button" id="save-draft" type="button">下载试稿</button>
+          </div>
+        </details>
+      </section>
+      <section class="results" id="results" aria-labelledby="results-heading">
+        <div class="results-header">
+          <div class="results-title"><h2 id="results-heading">参考段落</h2><span class="selected-count" id="selected-count" aria-live="polite">已选 0 段</span></div>
+          <div class="toolbar results-actions">
+            <button class="button" id="copy-selection" type="button" disabled>复制选择 JSON</button>
+            <button class="button primary" id="export-selection" type="button" disabled>导出给 Agent</button>
+          </div>
+        </div>
+        <p class="status" id="result-meta" aria-live="polite"></p>
+        <div id="empty" class="subtle"><p>贴上原稿后，这里会显示完整参考段落和可核对的来源。</p></div>
+        <div id="candidate-list"></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="copy-dialog" aria-labelledby="copy-heading">
+    <h2 id="copy-heading">复制选择 JSON</h2><p>按 Ctrl+C 或 ⌘C 复制已选中的文本。</p>
+    <textarea id="copy-box" readonly aria-label="待复制的选择 JSON"></textarea>
+    <button class="button" id="close-copy" type="button">关闭</button>
+  </dialog>
+  <script type="application/json" id="corpus">__RHETORIC_CORPUS__</script>
+  <script>
+    'use strict';
+
+    const corpus = JSON.parse(document.getElementById('corpus').textContent);
+    const topK = 8;
+    const storageKey = 'rhetoric-workbench:' + corpus.corpus_version;
+    const refs = new Map(corpus.references.map(ref => [ref.id, ref]));
+    const el = id => document.getElementById(id);
+    const sections = {
+      '': '不限章节', Abstract: '摘要', Introduction: '引言',
+      'Related Work / Background': '相关工作', 'Method / Data': '方法与数据',
+      'Experimental Setup': '实验设置', 'Results / Analysis': '结果与分析',
+      'Discussion / Limitations': '讨论与局限', Conclusion: '结论'
+    };
+    const purposes = {
+      auto: {label: '按原文匹配'},
+      flow: {label: '段内衔接', pattern: /\b(?:however|therefore|in turn|in contrast|more specifically|as a result|to this end|taken together)\b/gi},
+      comparison: {label: '比较与趋势', pattern: /\b(?:compar\w+|outperform\w*|higher|lower|whereas|versus|relative to|improv\w+|declin\w+|increas\w+|decreas\w+)\b/gi},
+      scope: {label: '限定结论', pattern: /\b(?:may|might|suggest\w*|limited to|only when|within|remains unclear|does not necessarily|cannot|caution)\b/gi},
+      method: {label: '交代方法与动机', pattern: /\b(?:we (?:use|apply|design|define|construct|adopt|first|then)|to (?:avoid|ensure|assess|obtain|compare)|in order to|based on)\b/gi},
+      evidence: {label: '衔接证据与图表', pattern: /\b(?:(?:fig(?:ure)?\.?|tables?)\s*\d|as shown|these results|we observe|according to|consistent with)\b/gi}
+    };
+    const moves = [
+      {label: '抽样原则与选取步骤', purposes: ['method', 'auto'],
+        brief: /抽样|抽取样本|分层|稀有样本|sampling (?:procedure|strategy)|stratifi/i,
+        target: /\b(?:stratif\w+|sampl\w+ (?:an? |the )?(?:evaluation |representative )?subset|fixed seed)\b/i,
+        focus: /\b(?:random(?:ly)? (?:select\w*|sampl\w*)|stratif\w+|(?:balanced|representative) sample|fixed seed)\b/i,
+        signals: [/\b(?:sampl(?:e|es|ed|ing)|stratif\w+|select(?:ed|ion)?|subsampl\w+)\b/i,
+          /\b(?:per (?:source|class|split|category|type|relation)|each (?:source|class|split|category|type|relation|dataset)|balance[ds]?|representative|random(?:ly)?|seed|rare|minimum|diversity)\b/i,
+          /\b(?:to (?:ensure|cover|avoid|maintain|reduce|keep)|in order to|we first|we then|before|followed by)\b/i]},
+      {label: '由严格条件到宽松条件', purposes: ['method', 'auto'],
+        brief: /从严到松|严格.{0,12}宽松|宽松规则|strict.{0,30}(?:relax|lenient|partial)/i,
+        target: /\b(?:strictest|exact match|binary credit)\b[\s\S]*\b(?:lenient|partial credit|relax\w*)\b/i,
+        signals: [/\b(?:strict\w*|exact(?:ly)?|identical|exact match|binary|baseline)\b/i,
+          /\b(?:relax\w*|lenient|partial|approximate|soft|graded|overlap|threshold|fuzzy)\b/i,
+          /\b(?:match\w*|credit|judg\w*|metric|score|evaluat\w*)\b/i]},
+      {label: '设定范围与选择理由', purposes: ['method', 'scope', 'auto'],
+        brief: /不同评估.{0,18}(?:样本|模型|集合)|覆盖范围|为什么.{0,10}(?:选择|用)|evaluation (?:subset|coverage|conditions)/i,
+        target: /\b(?:different inputs|different subsets|evaluation subsets|cover different|to (?:minimize|keep) (?:cost|compute))\b/i,
+        signals: [/\b(?:subset\w*|split\w*|set of|across|cover\w*|select\w*)\b/i,
+          /\b(?:only|while|whereas|each|respectively|for the|both|except)\b/i,
+          /\b(?:to (?:avoid|minimi[sz]e|keep|ensure|account|match|assess|evaluate|compare)|because|so that|in order to|due to)\b/i]},
+      {label: '整体结论与局部例外', purposes: ['scope', 'comparison', 'flow', 'auto'],
+        brief: /(?:总体|汇总|整体).{0,14}(?:逐项|单项|局部|单边|例外|逐边)|aggregate.{0,25}(?:individual|item|local|exception)/i,
+        target: /\b(?:aggregate|overall|on average)\b[\s\S]*\b(?:individual|edge-level|item-level|per-instance|except|uneven)\b/i,
+        focus: /\b(?:close alignment|overall agreement|aggregate\w*|on average|rankings?)\b[\s\S]*\b(?:absolute|fair agreement|modest|individual|per-instance|examples?)\b|\b(?:absolute|fair agreement|modest|individual|per-instance)\b[\s\S]*\b(?:close alignment|overall agreement|aggregate\w*|on average|rankings?)\b/i,
+        signals: [/\b(?:overall|on average|aggregate\w*|across|most|general trend|comparable|similar|rankings?|close alignment)\b/i,
+          /\b(?:however|nevertheless|even though|although|while|whereas|despite|except|but|uneven)\b/i,
+          /\b(?:agreement|disagree\w*|individual|per-instance|per-example|example-level|inter-annotator|edge-level|absolute|certain|specifi\w*|some|varies|limited)\b/i]},
+      {label: '两项指标的取舍', purposes: ['comparison', 'flow', 'auto'],
+        brief: /精确率.{0,16}召回|召回.{0,16}精确率|取舍|trade.off/i,
+        target: /\b(?:offset\w*|trade.off\w*|at the cost of)\b[\s\S]*\b(?:precision|recall)\b|\b(?:precision|recall)\b[\s\S]*\b(?:offset\w*|at the cost of)\b/i,
+        signals: [/\bprecision\b/i, /\brecall\b/i,
+          /\b(?:trade.off\w*|at the cost of|offset\w*|while|whereas|decreas\w*|lower|drop\w*|fall\w*)\b/i]},
+      {label: '并列不同度量的结论', purposes: ['comparison', 'evidence', 'auto'],
+        brief: /相反结论|两种.{0,10}(?:口径|度量|评价)|不同.{0,4}(?:口径|指标)|metrics?.{0,24}(?:disagree|opposite)/i,
+        target: /\b(?:tell the opposite|opposite (?:conclusion|trend)|under one (?:metric|measure))\b/i,
+        signals: [/\b(?:metric\w*|scor\w+|evaluat\w+|precision|recall|f1)\b/i,
+          /\b(?:opposite|in contrast|by contrast|while|whereas|but|however|differ\w*|compared)\b/i,
+          /\b(?:rank\w*|overestimat\w*|underestimat\w*|agreement|bias|gap|qualit\w+|relativ\w+|performance|correlat\w*)\b/i]},
+      {label: '分组结果与趋势的边界', purposes: ['evidence', 'comparison', 'scope', 'auto'],
+        brief: /分组趋势|趋势.{0,8}(?:图|边界)|何时.{0,10}(?:出现|消失)|subgroup|across (?:groups|lengths)/i,
+        target: /\b(?:short inputs|long(?:est)? (?:inputs|articles)|beyond about|turns (?:significantly )?negative)\b/i,
+        focusWhen: /\blength\b|\b(?:short|long)\w* (?:sentences|inputs|passages|documents|articles)\b|长度/i,
+        focus: /\b(?:sentence|input|document|context) lengths?\b|\b(?:short|long)\w* (?:sentences|inputs|passages|documents|articles)\b/i,
+        signals: [/\b(?:fig(?:ure)?\.?|tables?)\s*\d|\b(?:as shown|we (?:find|observe))\b/i,
+          /\b(?:short\w*|long\w*|group\w*|bucket\w*|subset\w*|across|type\w*|categor\w*)\b/i,
+          /\b(?:except|only|while|whereas|drops?|increas\w*|decreas\w*|plateaus?|trend|turns?|differ\w*|significan\w+|lower)\b/i]},
+      {label: '局限及其可推断的后果', purposes: ['scope', 'auto'],
+        brief: /局限.{0,12}后果|超出证据|外推|归因|generali[sz]\w*|limits? of inference/i,
+        target: /\b(?:cannot be traced|carry over|not representative|cannot reliably|does not generalize)\b/i,
+        signals: [/\b(?:limit\w*|restrict\w*|only|small|specific|confound\w*|single)\b/i,
+          /\b(?:because|therefore|as a result|consequently|means|limit\w*|prevents?|hind\w+|due to)\b/i,
+          /\b(?:generali[sz]\w*|applic\w+|cannot|may not|underrepresent\w*|represent\w*|impact\w*|scope|bias|cover\w*)\b/i]}
+    ];
+    const stopwords = new Set('a an and are as at be been being by can could did do does for from had has have how i if in into is it its may more most of on or our s should so t than that the their them then there these they this those through to too under use used using was we were what when where which while who will with would you result results show shown also found find paper approach model models method methods study data figure table based first second one two both'.split(' '));
+    const demo = 'Overall, the revised retrieval method improved passage coverage on the evaluation set. The gains were concentrated in queries with rare terms, while shorter queries showed little change. We therefore interpret the aggregate result in light of the query mix.';
+    let run = null;
+    let picks = new Map();
+    let draftTarget = null;
+    let searchIndex;
+
+    function node(tag, text, className) {
+      const item = document.createElement(tag);
+      if (text !== undefined) item.textContent = text;
+      if (className) item.className = className;
+      return item;
+    }
+
+    function contentWords(text) {
+      const cleaned = text.toLowerCase().replace(/\\(?:cite\w*|ref|label)\{[^}]*\}/g, ' ');
+      return (cleaned.match(/[a-z][a-z0-9]{2,}/g) || []).filter(word => !stopwords.has(word));
+    }
+
+    function stem(word) { return word.length > 5 ? word.replace(/(?:ies|ing|ed|s)$/, '') : word; }
+
+    function makeSearchIndex() {
+      const frequency = new Map();
+      let total = 0;
+      const records = corpus.references.map(ref => {
+        const words = contentWords(ref.quote).map(stem);
+        const counts = new Map();
+        words.forEach(word => counts.set(word, (counts.get(word) || 0) + 1));
+        counts.forEach((_, word) => frequency.set(word, (frequency.get(word) || 0) + 1));
+        total += words.length;
+        return {ref, counts, length: words.length};
+      });
+      return {records, frequency, average: total / records.length};
+    }
+
+    function findReferences(task) {
+      searchIndex ||= makeSearchIndex();
+      const {records, frequency, average} = searchIndex;
+      const query = new Map(contentWords(task.target_text).map(word => [stem(word), word]));
+      const pattern = purposes[task.purpose].pattern;
+      const allowedMoves = moves.filter(move => move.purposes.includes(task.purpose));
+      const requestedMove = allowedMoves.find(move => move.brief.test(task.note)) ||
+        allowedMoves.find(move => move.target.test(task.target_text));
+      const focus = requestedMove && (!requestedMove.focusWhen ||
+        requestedMove.focusWhen.test(`${task.note}\n${task.target_text}`)) ? requestedMove.focus : null;
+      const pool = task.section ? records.filter(({ref}) => ref.section === task.section) : records;
+      const scored = pool.map(({ref, counts, length}) => {
+        let lexical = 0;
+        const matchedWords = [];
+        query.forEach((original, word) => {
+          const occurrences = counts.get(word) || 0;
+          if (!occurrences) return;
+          const df = frequency.get(word);
+          const idf = Math.log(1 + (records.length - df + .5) / (df + .5));
+          lexical += idf * 2.2 * occurrences / (occurrences + 1.2 * (.25 + .75 * length / average));
+          matchedWords.push([original, idf]);
+        });
+        const cues = pattern ? [...new Set((ref.quote.match(pattern) || []).map(value => value.toLowerCase()))] : [];
+        const readable = 1 / (1 + Math.abs(Math.log((ref.words + 1) / 85)));
+        const maths = (ref.quote.match(/\$(?!\$)[^$]+\$/g) || []).length;
+        const formulaPenalty = task.purpose === 'method' ? 0 : Math.min(maths, 4) * .75;
+        const structure = requestedMove ? requestedMove.signals.filter(signal => signal.test(ref.quote)).length : 0;
+        const focused = structure >= 2 && Boolean(focus?.test(ref.quote));
+        const styleScore = (requestedMove ? [0, .35, 1.5, 5.5][structure] : 0) + (focused ? 3.2 : 0);
+        const topicWeight = requestedMove ? 1.8 : 3.5;
+        const cueWeight = requestedMove ? .55 : 1.5;
+        const score = topicWeight * Math.log1p(lexical) + Math.min(cues.length, 3) * cueWeight +
+          styleScore + readable * .55 - formulaPenalty;
+        const why = [];
+        if (structure === 3 || focused) why.push(`结构线索 ${requestedMove.label}`);
+        if (cues.length) why.push(`${purposes[task.purpose].label}线索 ${cues.slice(0, 3).join(' / ')}`);
+        if (matchedWords.length) {
+          matchedWords.sort((a, b) => b[1] - a[1]);
+          why.push(`主题词 ${matchedWords.slice(0, 3).map(([word]) => word).join(' / ')}`);
+        }
+        if (task.section) why.push(sections[task.section]);
+        const reason = why.join(' · ') || '同库备用参考，未匹配到明显词语线索';
+        return {ref, score, reason};
+      }).sort((a, b) => b.score - a.score || a.ref.id.localeCompare(b.ref.id));
+
+      const candidates = [], deferred = [], countsByPaper = new Map(), seenQuotes = new Set();
+      for (const {ref, reason} of scored) {
+        const key = ref.quote_sha256;
+        if (seenQuotes.has(key)) continue;
+        seenQuotes.add(key);
+        const item = {id: ref.id, reason};
+        const count = countsByPaper.get(ref.paper_id) || 0;
+        if (count >= 2) {
+          deferred.push(item);
+        } else {
+          candidates.push(item);
+          countsByPaper.set(ref.paper_id, count + 1);
+        }
+        if (candidates.length === topK) break;
+      }
+      return [...candidates, ...deferred].slice(0, topK);
+    }
+
+    function formTask() {
+      return {target_text: el('target').value, section: el('section').value,
+        purpose: el('purpose').value, note: el('task-note').value};
+    }
+
+    function fillForm(task) {
+      el('target').value = task.target_text;
+      el('section').value = task.section;
+      el('purpose').value = task.purpose;
+      el('task-note').value = task.note;
+    }
+
+    function sameSearch(a, b) {
+      return a.target_text === b.target_text && a.section === b.section && a.purpose === b.purpose && a.note === b.note;
+    }
+
+    function announce(message, error = false) {
+      el('notice').textContent = message;
+      el('notice').dataset.error = String(error);
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({form: formTask(), run,
+          picks: [...picks], draft: el('draft').value, draft_target: draftTarget}));
+      } catch {
+        // Offline file storage can be unavailable; JSON export still works.
+      }
+    }
+
+    function syncControls() {
+      const task = formTask();
+      const stale = Boolean(run && !sameSearch(run.task, task));
+      el('selected-count').textContent = `已选 ${picks.size} 段`;
+      el('export-selection').disabled = el('copy-selection').disabled = stale || !picks.size;
+      el('export-task').disabled = el('start-draft').disabled = !task.target_text.trim();
+      el('save-draft').disabled = !el('draft').value.trim();
+      el('draft-status').hidden = !el('draft').value.trim() || draftTarget === task.target_text;
+      el('result-meta').textContent = stale ? '检索条件已改动。重新检索后可继续勾选。' : run ?
+        `${run.candidates.length} 段 · ${run.source === 'agent' ? 'Agent 预选' : '本地检索 · 修辞结构与主题词'}` : '';
+      el('candidate-list').querySelectorAll('input').forEach(input => { input.disabled = stale; });
+    }
+
+    function renderCandidates() {
+      const list = el('candidate-list');
+      list.replaceChildren();
+      el('empty').hidden = Boolean(run);
+      run?.candidates.forEach(({id, reason}, index) => {
+        const ref = refs.get(id), paper = corpus.papers[ref.paper_id];
+        const card = node('article', undefined, 'candidate');
+        card.dataset.refId = id;
+        const head = node('div', undefined, 'candidate-head');
+        const title = node('h3', paper.title), label = node('label', undefined, 'pick');
+        const checkbox = node('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = picks.has(id);
+        checkbox.setAttribute('aria-label', `选用第 ${index + 1} 段，${paper.title}`);
+        label.append(checkbox, document.createTextNode('选用'));
+        head.append(node('div', String(index + 1).padStart(2, '0'), 'rank'), title, label);
+        const metadata = node('div', `${sections[ref.section]} · ${ref.heading} · ${ref.words} 词`, 'metadata');
+        const lines = ref.lines[0] === ref.lines[1] ? ref.lines[0] : ref.lines.join('–');
+        const source = node('details', undefined, 'source');
+        const locator = node('p');
+        locator.append(node('code', `${paper.markdown} · 第 ${lines} 行`), node('br'), node('code', ref.id));
+        source.append(node('summary', '来源与段落 ID'), locator);
+        const note = node('div', undefined, 'selection-note');
+        const noteLabel = node('label', '借鉴点（可选）', 'field');
+        const input = node('input');
+        input.type = 'text';
+        input.id = `reference-note-${index}`;
+        input.maxLength = 500;
+        input.placeholder = '例如：只借结论与证据的顺序';
+        input.value = picks.get(id) || '';
+        noteLabel.htmlFor = input.id;
+        note.append(noteLabel, input);
+        note.hidden = !checkbox.checked;
+        card.dataset.selected = String(checkbox.checked);
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) picks.set(id, input.value);
+          else picks.delete(id);
+          card.dataset.selected = String(checkbox.checked);
+          note.hidden = !checkbox.checked;
+          syncControls();
+          persist();
+        });
+        input.addEventListener('input', () => { picks.set(id, input.value); persist(); });
+        card.append(head, metadata, node('blockquote', ref.quote), node('p', reason, 'why'), source, note);
+        list.append(card);
+      });
+      syncControls();
+    }
+
+    function runSearch() {
+      const task = formTask();
+      if (!task.target_text.trim()) { announce('请先输入要修改的段落。', true); return; }
+      const candidates = findReferences(task);
+      const previous = run && sameSearch(run.task, task) ? picks : new Map();
+      picks = new Map(candidates.filter(item => previous.has(item.id)).map(item => [item.id, previous.get(item.id)]));
+      run = {source: 'local', task, candidates};
+      announce('');
+      renderCandidates();
+      persist();
+    }
+
+    function validateTask(task) {
+      if (!task || typeof task.target_text !== 'string' || !task.target_text.trim() ||
+          !Object.hasOwn(sections, task.section) || !Object.hasOwn(purposes, task.purpose) ||
+          typeof task.note !== 'string' || task.note.length > 500) throw new Error('任务字段不完整或不受支持。');
+      return {target_text: task.target_text, section: task.section, purpose: task.purpose, note: task.note};
+    }
+
+    function validateCandidates(candidates) {
+      if (!Array.isArray(candidates) || candidates.length < 1 || candidates.length > topK) {
+        throw new Error('每批候选需包含 1–8 个段落。');
+      }
+      const seen = new Set();
+      return candidates.map(item => {
+        if (!item || !refs.has(item.id) || seen.has(item.id) || typeof item.reason !== 'string' || item.reason.length > 500) {
+          throw new Error('候选 ID 未知、重复，或推荐理由不符合格式。');
+        }
+        seen.add(item.id);
+        return {id: item.id, reason: item.reason};
+      });
+    }
+
+    function selectionObject() {
+      if (!run || !sameSearch(run.task, formTask()) || !picks.size) throw new Error('请先勾选本轮候选。');
+      const selected = run.candidates.flatMap(({id}, index) => {
+        if (!picks.has(id)) return [];
+        const ref = refs.get(id);
+        return [{...ref, source: corpus.papers[ref.paper_id], rank: index + 1, note: picks.get(id)}];
+      });
+      const task = formTask();
+      return {schema: 'rhetoric-selection.v1', corpus_version: corpus.corpus_version,
+        exported_at: new Date().toISOString(), task, source: run.source,
+        candidate_ids: run.candidates.map(item => item.id), candidates: run.candidates, selected,
+        draft: draftTarget === task.target_text ? el('draft').value : ''};
+    }
+
+    function importData(data) {
+      if (!data || !['rhetoric-candidates.v1', 'rhetoric-selection.v1'].includes(data.schema)) {
+        throw new Error('请选择 Agent 候选文件或本工作台导出的选择文件。');
+      }
+      if (data.corpus_version !== corpus.corpus_version) throw new Error('语料版本不同，请让 Agent 使用当前参考索引。');
+      const task = validateTask(data.task);
+      const candidates = validateCandidates(data.candidates);
+      const restored = new Map();
+      let source = 'agent', draft = el('draft').value, importedDraftTarget = draftTarget;
+      if (data.schema === 'rhetoric-selection.v1') {
+        if (!['local', 'agent'].includes(data.source) || !Array.isArray(data.selected) || !data.selected.length ||
+            JSON.stringify(data.candidate_ids) !== JSON.stringify(candidates.map(item => item.id))) {
+          throw new Error('选择文件缺少对应的候选顺序。');
+        }
+        for (const item of data.selected) {
+          const rank = candidates.findIndex(candidate => candidate.id === item?.id) + 1;
+          const ref = refs.get(item?.id);
+          if (!rank || restored.has(item.id) || rank !== item.rank || item.quote !== ref.quote ||
+              item.quote_sha256 !== ref.quote_sha256 || typeof item.note !== 'string' || item.note.length > 500) {
+            throw new Error('勾选记录与本地摘录不一致。');
+          }
+          restored.set(item.id, item.note);
+        }
+        source = data.source;
+        draft = typeof data.draft === 'string' ? data.draft : '';
+        importedDraftTarget = draft.trim() ? task.target_text : null;
+      }
+      run = {task, candidates, source};
+      picks = restored;
+      fillForm(task);
+      el('draft').value = draft;
+      draftTarget = importedDraftTarget;
+      announce(data.schema === 'rhetoric-selection.v1' ? '已恢复原稿、勾选与备注。' : '已导入候选，可以逐段阅读和勾选。');
+      renderCandidates();
+      persist();
+    }
+
+    function download(name, content, type = 'application/json') {
+      const url = URL.createObjectURL(new Blob([content], {type: `${type};charset=utf-8`}));
+      const link = node('a');
+      link.href = url;
+      link.download = name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function exportName(kind) {
+      return `rhetoric-${kind}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+    }
+
+    function restoreCache() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (!saved) return;
+        const form = saved.form;
+        if (form && typeof form.target_text === 'string' && Object.hasOwn(sections, form.section) &&
+            Object.hasOwn(purposes, form.purpose)) fillForm(form);
+        if (saved.run) {
+          run = {task: validateTask(saved.run.task), candidates: validateCandidates(saved.run.candidates),
+            source: saved.run.source === 'agent' ? 'agent' : 'local'};
+          const candidateIds = new Set(run.candidates.map(item => item.id));
+          picks = new Map((saved.picks || []).filter(([id, note]) => candidateIds.has(id) && typeof note === 'string'));
+        }
+        el('draft').value = saved.draft || '';
+        draftTarget = typeof saved.draft_target === 'string' ? saved.draft_target : null;
+      } catch {
+        run = null;
+        picks = new Map();
+      }
+    }
+
+    Object.entries(sections).forEach(([value, label]) => el('section').add(new Option(label, value)));
+    Object.entries(purposes).forEach(([value, {label}]) => el('purpose').add(new Option(label, value)));
+    el('corpus-count').textContent = `${Object.keys(corpus.papers).length} 篇论文 · ${refs.size} 段 · 离线`;
+    el('search-form').addEventListener('submit', event => {
+      event.preventDefault();
+      runSearch();
+      if (matchMedia('(max-width: 690px)').matches && run) el('results').scrollIntoView({block: 'start'});
+    });
+    el('search-form').addEventListener('input', () => { syncControls(); persist(); });
+    el('example').addEventListener('click', () => {
+      if (formTask().target_text.trim() && formTask().target_text !== demo && !window.confirm('用示例替换当前输入？')) return;
+      fillForm({target_text: demo, section: 'Results / Analysis', purpose: 'comparison', note: ''});
+      runSearch();
+    });
+    el('import').addEventListener('click', () => el('import-file').click());
+    el('import-file').addEventListener('change', async event => {
+      try {
+        const file = event.target.files[0];
+        if (file) importData(JSON.parse(await file.text()));
+      } catch (error) {
+        announce(`导入失败 · ${error.message}`, true);
+      } finally {
+        event.target.value = '';
+      }
+    });
+    el('export-task').addEventListener('click', () => {
+      const payload = {schema: 'rhetoric-request.v1', corpus_version: corpus.corpus_version,
+        top_k: topK, task: formTask()};
+      download(exportName('request'), JSON.stringify(payload, null, 2));
+      announce('已导出检索任务。将 JSON 交给 Agent 准备候选。');
+    });
+    el('export-selection').addEventListener('click', () => {
+      download(exportName('selection'), JSON.stringify(selectionObject(), null, 2));
+      announce('已导出选择。将 JSON 交给 Agent 即可继续。');
+    });
+    el('copy-selection').addEventListener('click', async () => {
+      const content = JSON.stringify(selectionObject(), null, 2);
+      try {
+        await navigator.clipboard.writeText(content);
+        announce('已复制选择 JSON。');
+      } catch {
+        el('copy-box').value = content;
+        el('copy-dialog').showModal();
+        el('copy-box').select();
+      }
+    });
+    el('close-copy').addEventListener('click', () => el('copy-dialog').close());
+    el('draft').addEventListener('input', () => {
+      if (!el('draft').value.trim()) draftTarget = null;
+      else if (draftTarget === null) draftTarget = formTask().target_text;
+      syncControls();
+      persist();
+    });
+    el('start-draft').addEventListener('click', () => {
+      if (el('draft').value.trim() && !window.confirm('用原稿替换当前试稿？')) return;
+      el('draft').value = formTask().target_text;
+      draftTarget = formTask().target_text;
+      el('draft').focus();
+      syncControls();
+      persist();
+    });
+    el('save-draft').addEventListener('click', () => download('rhetoric-draft.txt', el('draft').value, 'text/plain'));
+    restoreCache();
+    if (!el('target').value && !run) {
+      fillForm({target_text: demo, section: 'Results / Analysis', purpose: 'comparison', note: ''});
+      runSearch();
+      announce('当前为示例原稿，可直接粘贴自己的段落。');
+    } else {
+      renderCandidates();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "title": "示例提案：结果段落与图表",
+  "items": [
+    {
+      "kind": "figure",
+      "id": "gallery/grouped-stacked-rounded-bars",
+      "reason": "参考组内对比与合计标签的布局。"
+    },
+    {
+      "kind": "rhetoric",
+      "id": "md-038fd87f3f7303b92e61:L13-13:cdc7fa313edd",
+      "reason": "参考从总体观察过渡到分组差异的写法。"
+    }
+  ]
+}
